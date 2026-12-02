@@ -228,9 +228,20 @@ def load_firms_cache(
                 if rec:
                     rec["id"] = f"{path.stem}-{i:07d}"
                     records.append(rec)
+    totals: Dict[str, int] = {}
+    for r in records:
+        totals[r["sensor_family"]] = totals.get(r["sensor_family"], 0) + 1
+        totals[r["satellite"]] = totals.get(r["satellite"], 0) + 1
+    totals["total"] = len(records)
     records = _apply_cap(records)
+    totals["sampled_to"] = len(records)
+    FEED_TOTALS[window] = totals
     _FIRMS_MEMO[memo_key] = (newest, records)
     return records
+
+
+# Full-feed counts recorded before any low-memory sampling, keyed by window
+FEED_TOTALS: Dict[str, Dict[str, int]] = {}
 
 
 def _apply_cap(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

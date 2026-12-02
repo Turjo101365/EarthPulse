@@ -222,6 +222,16 @@ def template_report(state: AgentState) -> str:
                   f"- Harmonized fire events: {_fmt(s['harmonized_events'])} — "
                   + ", ".join(f"{k}: {_fmt(v)}" for k, v in s["by_match_type"].items()),
                   f"- Total FRP {s['frp_total_mw']:,} MW · mean {s['frp_mean_mw']} MW · p95 {s['frp_p95_mw']} MW · night share {s['night_fraction']:.0%}"]
+        if s.get("sampled") and s.get("feed_totals"):
+            ft = s["feed_totals"]
+            if state.get("language") in ("bn", "banglish"):
+                lines.append(f"- দ্রষ্টব্য: মেমরি সীমিত হওয়ায় এই সার্ভার পুরো বিশ্বের {ft['total']:,}টি শনাক্তকরণের মধ্যে "
+                             f"{ft['sampled_to']:,}টির নমুনা বিশ্লেষণ করে (সব MODIS, VIIRS-এর সমান-দূরত্বের নমুনা)। তাই উপরের "
+                             f"VIIRS অংশ আসলের চেয়ে কম দেখায় (পুরো ফিড: MODIS {ft.get('MODIS', 0):,}, VIIRS {ft.get('VIIRS', 0):,})।")
+            else:
+                lines.append(f"- Note: this server analyses a sample of {ft['sampled_to']:,} of {ft['total']:,} global feed detections "
+                             f"(all MODIS, an even VIIRS sample), so the VIIRS share above is lower than in the full feed "
+                             f"(global feed: MODIS {ft.get('MODIS', 0):,}, VIIRS {ft.get('VIIRS', 0):,}).")
         if s.get("top_events"):
             t = s["top_events"][0]
             lines.append(f"- Strongest event: {t['harmonized_frp']} MW at {t['latitude']}, {t['longitude']} ({t['match_type']})")

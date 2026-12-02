@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Orbit theme for the subsystem pages (Earth Impact, Architecture, RL,
+   Grafana Ops, LangSmith). These pages had no styles inside the SPA (their
+   rules lived only in the standalone impact.html / rl.html / architecture.html),
+   so this sheet styles their components with the shared --o-* tokens.
+   ========================================================================== */
+
+.orbit-page .subsystem-page-wrapper { max-width: 1240px; }
+
+/* ---- Shared building blocks ---- */
+.orbit-page .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.orbit-page .kpi-card,
+.orbit-page .card,
+.orbit-page .analytics-card {
+    background: var(--o-surface); border: 1px solid var(--o-line); border-radius: var(--o-radius);
+    box-shadow: var(--o-shadow); padding: 18px 20px; min-width: 0;
+}
+.orbit-page .kpi-card { position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+.orbit-page .kpi-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--o-accent), var(--o-gold)); opacity: 0.85; }
+.orbit-page .kpi-card:hover { transform: translateY(-2px); }
+.orbit-page .kpi-label { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--o-muted); }
+.orbit-page .kpi-val { font-family: var(--font-ui); font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 4px; color: var(--o-ink); font-variant-numeric: tabular-nums; }
+.orbit-page .kpi-sub { font-size: 0.8rem; color: var(--o-ink-2); }
+
+.orbit-page .dashboard-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; align-items: start; }
+.orbit-page .card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.orbit-page .card-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; color: var(--o-ink); margin-bottom: 12px; }
+.orbit-page .card-header .card-title { margin-bottom: 0; }
+
+.orbit-page .code-container, .orbit-page .arch-code-box {
+    font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.6; white-space: pre-wrap; overflow-x: auto;
+    background: var(--o-brand); color: var(--o-brand-ink); border: 0; border-radius: 10px; padding: 14px 16px; margin-top: 12px;
+}
+:root[data-theme="dark"] .orbit-page .code-container, :root[data-theme="dark"] .orbit-page .arch-code-box { background: #0d0b09; color: #f3e6d6; }
+.orbit-page .order-box {
+    font-family: var(--font-display); font-style: italic; font-size: 1.02rem; line-height: 1.6; color: var(--o-ink);
+    background: var(--o-cream); border-left: 4px solid var(--o-accent); border-radius: 8px; padding: 14px 16px; margin-bottom: 16px;
+}
+
+/* Buttons */
+.orbit-page .btn-trigger-scenario, .orbit-page .action-button {
+    display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 10px 16px; font: inherit;
+    font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid transparent;
+    background: var(--o-brand); color: var(--o-brand-ink) !important; transition: background 0.15s;
+}
+.orbit-page .btn-trigger-scenario:hover, .orbit-page .action-button:hover { background: var(--o-accent); color: #fff !important; }
+.orbit-page .btn-trigger-scenario svg { stroke: currentColor; }
+
+/* Time range pills */
+.orbit-page .time-range-bar { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--o-line); border-radius: 999px; background: var(--o-surface-2); }
+.orbit-page .tr-btn { border: 0; background: transparent; color: var(--o-ink-2); font: inherit; font-size: 0.8rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.orbit-page .tr-btn.active { background: var(--o-brand); color: var(--o-brand-ink); }
+
+/* ---- Earth Impact: trend bars, diurnal bars, country table, biomes ---- */
+.orbit-page .trend-bars-container { display: flex; align-items: flex-end; gap: 10px; height: 200px; padding-top: 10px; }
+.orbit-page .trend-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
+.orbit-page .trend-bar { width: 100%; max-width: 46px; min-height: 3px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--o-gold), var(--o-accent)); transform-origin: bottom; animation: pg-grow 0.9s cubic-bezier(.2,.7,.2,1) both; }
+.orbit-page .trend-count { font-size: 0.72rem; font-weight: 600; color: var(--o-ink); font-variant-numeric: tabular-nums; }
+.orbit-page .trend-label { font-family: var(--font-mono); font-size: 0.66rem; color: var(--o-muted); white-space: nowrap; }
+@keyframes pg-grow { from { transform: scaleY(0); } }
+
+.orbit-page .country-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.orbit-page .country-table th { text-align: left; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--o-muted); font-weight: 600; padding: 8px; border-bottom: 2px solid var(--o-line-strong); }
+.orbit-page .country-table td { padding: 9px 8px; border-bottom: 1px solid var(--o-line); color: var(--o-ink-2); font-variant-numeric: tabular-nums; }
+.orbit-page .country-name { color: var(--o-ink) !important; font-weight: 600; }
+
+.orbit-page .biome-row { margin-bottom: 14px; }
+.orbit-page .biome-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 0.84rem; color: var(--o-ink); margin-bottom: 6px; }
+.orbit-page .biome-meta span:last-child { color: var(--o-muted); font-variant-numeric: tabular-nums; }
+.orbit-page .biome-track { height: 8px; border-radius: 999px; background: var(--o-line); overflow: hidden; }
+.orbit-page .biome-fill { height: 100%; border-radius: 999px; transform-origin: left; animation: pg-growx 1s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pg-growx { from { transform: scaleX(0); } }
+
+/* ---- RL dispatch page ---- */
+.orbit-page .units-list { display: flex; flex-direction: column; gap: 10px; }
+.orbit-page .unit-item { border: 1px solid var(--o-line); border-radius: 10px; padding: 12px 14px; background: var(--o-surface-2); }
+.orbit-page .unit-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.orbit-page .unit-badge { font-weight: 600; font-size: 0.88rem; }
+.orbit-page .unit-badge.AERIAL_RETARDANT { color: var(--o-viirs); }
+.orbit-page .unit-badge.GROUND_FIREBREAK { color: var(--o-warn); }
+.orbit-page .unit-badge.SMOKEJUMPER_RAPID { color: var(--o-accent); }
+.orbit-page .unit-badge.CIVILIAN_EVACUATION { color: var(--o-good); }
+.orbit-page .unit-eta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--o-ink); background: var(--o-tint); border-radius: 999px; padding: 3px 9px; }
+.orbit-page .unit-desc { font-size: 0.84rem; line-height: 1.5; color: var(--o-ink-2) !important; }
+.orbit-page .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.orbit-page .kpi-box { border: 1px solid var(--o-line); border-radius: 10px; padding: 12px; text-align: center; background: var(--o-surface-2); }
+.orbit-page .kpi-box .val { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.orbit-page .kpi-box .lbl { font-size: 0.72rem; color: var(--o-muted); margin-top: 2px; }
+
+/* ---- Architecture page ---- */
+.orbit-page .arch-page-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; padding: 4px; border: 1px solid var(--o-line); border-radius: 12px; background: var(--o-surface-2); width: fit-content; max-width: 100%; }
+.orbit-page .arch-tab-pill { border: 0; background: transparent; color: var(--o-ink-2); font: inherit; font-size: 0.84rem; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.orbit-page .arch-tab-pill:hover { background: var(--o-tint); color: var(--o-ink); }
+.orbit-page .arch-tab-pill.active { background: var(--o-brand); color: var(--o-brand-ink); }
+.orbit-page .tab-panel { display: none; }
+.orbit-page .tab-panel.active { display: block; animation: pg-fade 0.35s ease both; }
+@keyframes pg-fade { from { opacity: 0; transform: translateY(6px); } }
+.orbit-page .arch-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.orbit-page .arch-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.orbit-page .arch-card { background: var(--o-surface); border: 1px solid var(--o-line); border-radius: var(--o-radius); box-shadow: var(--o-shadow); padding: 18px; color: var(--o-ink-2); }
+.orbit-page .arch-card.fire { border-top: 3px solid var(--o-accent); background: var(--o-surface); }
+.orbit-page .arch-card.rl { border-top: 3px solid var(--o-good); background: var(--o-surface); }
+.orbit-page .arch-card.grafana { border-top: 3px solid var(--o-gold); background: var(--o-surface); }
+.orbit-page .arch-card h4, .orbit-page .arch-card h3 { color: var(--o-ink); font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.orbit-page .arch-card p { color: var(--o-ink-2); line-height: 1.55; }
+.orbit-page .arch-card strong, .orbit-page .arch-card b { color: var(--o-ink); }
+.orbit-page .arch-card code, .orbit-page .arch-card .arch-code-box { font-size: 0.74rem; }
+.orbit-page .arch-tag { display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.06em; font-weight: 700; border-radius: 4px; padding: 3px 7px; }
+.orbit-page .arch-tag.fire { background: color-mix(in srgb, var(--o-accent) 14%, transparent); color: var(--o-accent); }
+.orbit-page .arch-tag.rl { background: color-mix(in srgb, var(--o-good) 14%, transparent); color: var(--o-good); }
+.orbit-page .arch-tag.grafana { background: color-mix(in srgb, var(--o-gold) 22%, transparent); color: var(--o-warn); }
+.orbit-page .arch-table-wrap { overflow-x: auto; border-radius: var(--o-radius); border: 1px solid var(--o-line); box-shadow: var(--o-shadow); margin-bottom: 18px; }
+.orbit-page .arch-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; background: var(--o-surface); }
+.orbit-page .arch-table th, .orbit-page .arch-table td { border: 0; border-bottom: 1px solid var(--o-line); padding: 11px 14px; text-align: left; vertical-align: top; color: var(--o-ink-2); }
+.orbit-page .arch-table th { background: var(--o-surface-2); color: var(--o-ink); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.orbit-page .arch-table td:first-child { color: var(--o-ink); font-weight: 600; }
+.orbit-page .arch-table b, .orbit-page .arch-table strong { color: var(--o-ink); }
+.orbit-page .arch-pitch-box { background: var(--o-cream); border-left: 4px solid var(--o-accent); border-radius: 8px; padding: 14px 16px; }
+.orbit-page .arch-pitch-box h4 { color: var(--o-accent); }
+.orbit-page .arch-pitch-box p { color: var(--o-ink-2); }
+
+/* ---- Inline colours written for the old dark theme ---- */
+.orbit-page [style*="color:#fff"], .orbit-page [style*="color: #fff"], .orbit-page [style*="color:#ffffff"],
+.orbit-page [style*="color:#cbd5e1"], .orbit-page [style*="color:#e2e8f0"], .orbit-page [style*="color:#f1f5f9"] { color: var(--o-ink) !important; }
+.orbit-page [style*="color:#94a3b8"], .orbit-page [style*="color:#64748b"] { color: var(--o-muted) !important; }
+.orbit-page [style*="color:#10b981"], .orbit-page [style*="color: #00e676"], .orbit-page [style*="color: #69f0ae"] { color: var(--o-good) !important; }
+.orbit-page [style*="color:#38bdf8"] { color: var(--o-viirs) !important; }
+.orbit-page [style*="color:#f97316"], .orbit-page [style*="color:#fdba74"] { color: var(--o-accent) !important; }
+.orbit-page [style*="color:#f59e0b"], .orbit-page [style*="color:#eab308"], .orbit-page [style*="color: #ffeb3b"] { color: var(--o-warn) !important; }
+.orbit-page [style*="color:#ef4444"] { color: var(--o-bad) !important; }
+.orbit-page [style*="background:#090d16"], .orbit-page [style*="background: #090d16"] { background: var(--o-brand) !important; color: var(--o-brand-ink) !important; }
+.orbit-page [style*="background:rgba(255,255,255,0.06)"] { background: var(--o-line) !important; }
+.orbit-page [style*="background:#f97316"] { background: var(--o-accent) !important; }
+.orbit-page [style*="background:#38bdf8"] { background: var(--o-viirs) !important; }
+
+@media (max-width: 960px) {
+    .orbit-page .dashboard-row, .orbit-page .arch-grid-3, .orbit-page .arch-grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .orbit-page .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .orbit-page .kpi-row { grid-template-columns: minmax(0, 1fr); }
+    .orbit-page .trend-bars-container { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .orbit-page .trend-bar, .orbit-page .biome-fill, .orbit-page .tab-panel.active { animation: none; }
+}
+html.no-motion .orbit-page .trend-bar, html.no-motion .orbit-page .biome-fill, html.no-motion .orbit-page .tab-panel.active { animation: none; }
+@media (max-width: 640px) {
+    .orbit-page .sph-title h2 { font-size: 1.55rem; line-height: 1.2; }
+    .orbit-page .card-title { font-size: 1.02rem; }
+}

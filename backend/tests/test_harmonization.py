@@ -47,3 +47,13 @@ def test_fire_calendar_counts(detections):
     assert sum(d["modis_viirs"] for d in cal["daily"]) == 60
     bbox = {"north": 50, "south": 25, "east": 125, "west": 95}
     assert build_fire_calendar(res["events"], bbox)["summary"]["total_events"] == 40
+
+
+def test_country_lookup_uses_real_borders():
+    import pytest
+    from backend.app.core.countries import available, country_of
+    if not available():
+        pytest.skip("Natural Earth polygons not reachable")
+    assert country_of(23.8, 90.4) == "Bangladesh"
+    assert country_of(45.0, 126.5) == "China"      # previously snapped to the Japan anchor
+    assert country_of(0.0, -30.0) is None          # open ocean

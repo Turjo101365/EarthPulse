@@ -20,6 +20,7 @@ FIRMS_URLS = {
     "MODIS": "https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_Global_24h.csv",
     "VIIRS_SNPP": "https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv",
     "VIIRS_NOAA20": "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv",
+    "VIIRS_NOAA21": "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_24h.csv",
 }
 
 DEFAULT_CACHE_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "firms"
@@ -177,7 +178,7 @@ def load_all_firms_data(
     Returns combined harmonized detections and ingestion statistics.
     """
     directory = ensure_cache_dir(cache_dir)
-    stats: Dict[str, Any] = {"modis_count": 0, "viirs_snpp_count": 0, "viirs_noaa20_count": 0, "total": 0}
+    stats: Dict[str, Any] = {"modis_count": 0, "viirs_snpp_count": 0, "viirs_noaa20_count": 0, "viirs_noaa21_count": 0, "total": 0}
 
     # 1. MODIS Terra & Aqua
     modis_csv = directory / "MODIS_Global_24h.csv"
@@ -200,7 +201,14 @@ def load_all_firms_data(
     viirs_noaa20_records = parse_viirs_csv(viirs_noaa20_csv, "VIIRS_NOAA20", max_rows=max_samples_per_sensor)
     stats["viirs_noaa20_count"] = len(viirs_noaa20_records)
 
-    all_records = modis_records + viirs_snpp_records + viirs_noaa20_records
+    # 4. VIIRS NOAA-21 (operational since 2023)
+    viirs_noaa21_csv = directory / "NOAA21_VIIRS_Global_24h.csv"
+    if download_if_missing:
+        download_firms_feed("VIIRS_NOAA21", viirs_noaa21_csv)
+    viirs_noaa21_records = parse_viirs_csv(viirs_noaa21_csv, "VIIRS_NOAA21", max_rows=max_samples_per_sensor)
+    stats["viirs_noaa21_count"] = len(viirs_noaa21_records)
+
+    all_records = modis_records + viirs_snpp_records + viirs_noaa20_records + viirs_noaa21_records
     stats["total"] = len(all_records)
 
     return all_records, stats

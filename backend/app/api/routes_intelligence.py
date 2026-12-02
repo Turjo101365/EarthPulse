@@ -129,6 +129,25 @@ def events(region: Optional[str] = None, window: str = "24h", match_type: Option
     return {"count": len(evs), "events": evs}
 
 
+@router.get("/api/intel/points")
+def points(window: str = "24h", limit: int = Query(3000, ge=100, le=20000)):
+    """
+    Compact, spatially representative sample of harmonized events for map/globe rendering:
+    [[lat, lon, harmonized_frp, type], ...] where type 0 = MODIS+VIIRS, 1 = MODIS only, 2 = VIIRS only.
+    The strongest 10 % are always included; the rest is a seeded uniform sample.
+    """
+    import random
+    evs = intel.events(**_kw(window))
+    code = {"MODIS+VIIRS": 0, "MODIS_ONLY": 1, "VIIRS_ONLY": 2}
+    if len(evs) > limit:
+        ranked = sorted(evs, key=lambda e: -e["harmonized_frp"])
+        top = ranked[: limit // 10]
+        rest = random.Random(7).sample(ranked[limit // 10:], limit - len(top))
+        evs = top + rest
+    return {"count": len(evs), "points": [[round(e["latitude"], 3), round(e["longitude"], 3),
+                                           round(e["harmonized_frp"], 1), code.get(e["match_type"], 3)] for e in evs]}
+
+
 @router.get("/api/intel/risk-zones")
 def risk_zones(region: Optional[str] = None, window: str = "24h", top_k: int = Query(15, ge=1, le=100)):
     name, bbox = _region(region)

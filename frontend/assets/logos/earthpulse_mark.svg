@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EarthPulse">
+  <defs>
+    <radialGradient id="g" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#ffb35c"/>
+      <stop offset="0.55" stop-color="#d9480f"/>
+      <stop offset="1" stop-color="#5b1a07"/>
+    </radialGradient>
+    <linearGradient id="f" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#fff4d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#2a1a12"/>
+  <g transform="translate(32 33)">
+    <ellipse rx="25" ry="8.5" transform="rotate(-24)" fill="none" stroke="#fb923c" stroke-width="1.6" opacity=".9"/>
+    <circle r="13" fill="url(#g)"/>
+    <path d="M-13 0a13 4.6 0 0 0 26 0M-9.2-9.2a13 13 0 0 1 0 18.4M0-13v26" fill="none" stroke="#fff1e0" stroke-width=".9" opacity=".35"/>
+    <path d="M0 6.5c-3.6 0-5.6-2.6-5.6-5.4 0-3.2 2.6-4.6 3.4-8.4 1.6 1.8 1.4 3.4 1.2 4.6 1.2-1 2.2-2.8 2.4-4.8 2.6 2.4 4.2 5.2 4.2 8.6 0 2.8-2 5.4-5.6 5.4z" fill="url(#f)"/>
+    <ellipse rx="25" ry="8.5" transform="rotate(32)" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 2.2" opacity=".95"/>
+    <circle cx="22.8" cy="-10.2" r="2.6" fill="#fde68a"/>
+  </g>
+</svg>

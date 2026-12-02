@@ -906,10 +906,9 @@ async def serve_rl_page():
 
 @app.api_route("/grafana", methods=["GET", "HEAD"])
 async def serve_grafana_page():
-    page_path = os.path.join(FRONTEND_DIR, "grafana.html")
-    if os.path.exists(page_path):
-        return FileResponse(page_path)
-    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
+    # The Grafana Ops page was retired; send old links to the Response AI page.
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/#rl")
 
 @app.api_route("/langsmith", methods=["GET", "HEAD"])
 async def serve_langsmith_page():

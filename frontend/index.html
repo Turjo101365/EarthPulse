@@ -98,13 +98,9 @@
 
             <span class="header-nav-divider"></span>
 
-            <button id="btn-trigger-crisis-scenario" class="mode-btn crisis-scenario-btn" title="Simulate 5-Step Wildfire Surge & Autonomous Reinforcement Learning (PPO) Dispatch">
+            <button id="btn-trigger-crisis-scenario" class="mode-btn crisis-scenario-btn" title="Response AI: DQN/PPO wildfire response planning and crew dispatch">
                 <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>⚡ Reinforcement RL</span>
-            </button>
-            <button id="btn-open-grafana" class="mode-btn grafana-link-btn" title="Inspect Grafana Operations Telemetry & Prometheus Real-time Metrics">
-                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                <span>Grafana Ops</span>
+                <span>Response AI</span>
             </button>
         </div>
 
@@ -922,7 +918,7 @@
             </svg><div><strong>EarthPulse</strong><span data-i18n="f.tag">Wildfire harmonization &amp; decision support</span></div></div>
                         <p data-i18n="f.about">An open prototype that harmonizes NASA MODIS and VIIRS fire detections. Simulations and forecasts are decision support; people decide.</p>
                     </div>
-                    <div><h4 data-i18n="f.explore">Explore</h4><a href="#overview">Overview</a><a href="#globe">3D Globe</a><a href="#intelligence">Fire Intel</a><a href="#impact">Earth Impact</a><a href="#rl">RL Dispatch</a><a href="/docs" target="_blank" rel="noopener">API docs</a></div>
+                    <div><h4 data-i18n="f.explore">Explore</h4><a href="#overview">Overview</a><a href="#globe">3D Globe</a><a href="#intelligence">Fire Intel</a><a href="#impact">Earth Impact</a><a href="#rl">Response AI</a><a href="/docs" target="_blank" rel="noopener">API docs</a></div>
                     <div><h4 data-i18n="f.data">Data sources</h4><span>NASA FIRMS</span><span>MODIS C6.1</span><span>VIIRS 375 m</span><span>NASA POWER</span><span>H3</span></div>
                     <div><h4 data-i18n="f.built">Built by</h4><span>Tanmoy Chowdhury Turjo</span><div class="ov-footer-badge"><strong>NASA Space Apps 2026</strong><span>Harmonization of MODIS and VIIRS Hot Spots</span></div></div>
                 </div>
@@ -1246,11 +1242,6 @@ reward = (
                     <span class="arch-tag grafana">MISSION CONTROL</span>
                     <h4>Grafana + Prometheus Operations Dashboard</h4>
                     <p>Real-time telemetry across sensor ingestion, PostGIS spatial latency, XGBoost inference, and RL agent reward metrics.</p>
-                    <div style="margin: 12px 0;">
-                        <a href="http://localhost:3000/d/fireguard-ops" target="_blank" class="action-button" style="background:rgba(249,115,22,0.25); border:1px solid #f97316; color:#fdba74; text-decoration:none;">
-                            <span>Open Grafana UI (local Docker stack, port 3000) ↗</span>
-                        </a>
-                    </div>
                     <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px;">
                         <div style="background:#090d16; padding:12px; border-radius:8px; border:1px solid #334155;">
                             <div style="font-size:1.2rem; font-weight:700; color:#f97316;" id="sp-telem-frp">0 MW</div>
@@ -1295,8 +1286,8 @@ reward = (
         <div class="subsystem-page-wrapper">
             <div class="subsystem-page-header">
                 <div class="sph-title">
-                    <h2>Autonomous Reinforcement Learning (PPO) Dispatch Center</h2>
-                    <p>Multi-Agent Proximal Policy Optimization computing proactive wildfire containment lines and aircraft dispatch</p>
+                    <h2>Response AI · Wildfire Dispatch Planner</h2>
+                    <p>Reinforcement-learning agents (DQN and PPO) plan containment lines and crew and aircraft dispatch on live fires</p>
                 </div>
                 <button class="btn-back-to-globe">← Back to 3D Globe</button>
             </div>
@@ -1304,7 +1295,7 @@ reward = (
             <div style="margin-bottom: 20px;">
                 <button id="sp-btn-run-scenario" class="btn-trigger-scenario">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    <span>⚡ Run Mountain Ridge Crisis Scenario</span>
+                    <span>Run Mountain Ridge Crisis Scenario</span>
                 </button>
             </div>
 
@@ -1403,76 +1394,6 @@ reward = (
                     </div>
                 </div>
                 <p class="intel-note">The Mountain Ridge scenario above is a scripted demonstration. The benchmark and plans here come from the trained agents in a simplified simulation with simulated population exposure; they are decision support, never operational orders.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- PAGE 4: Grafana Operations & Telemetry Hub -->
-    <div id="fullscreen-page-grafana" class="fullscreen-subsystem-page orbit-page">
-        <div class="subsystem-page-wrapper">
-            <div class="subsystem-page-header">
-                <div class="sph-title">
-                    <h2>Grafana Operations & Prometheus Telemetry Hub</h2>
-                    <p>Real-time telemetry across sensor ingestion, PostGIS spatial latency, and RL agent reward metrics</p>
-                </div>
-                <button class="btn-back-to-globe">← Back to 3D Globe</button>
-            </div>
-
-            <div class="arch-card grafana" style="margin-bottom: 20px;">
-                <span class="arch-tag grafana">LIVE MISSION CONTROL</span>
-                <h4>Grafana + Prometheus Operations Dashboard</h4>
-                <p>Telemetry stream active on Port 3000 at <code>http://localhost:3000/d/fireguard-ops</code>.</p>
-                <div style="margin: 12px 0;">
-                    <a href="http://localhost:3000/d/fireguard-ops" target="_blank" class="action-button" style="background:rgba(249,115,22,0.25); border:1px solid #f97316; color:#fdba74; text-decoration:none;">
-                        <span>Open Grafana UI (local Docker stack, port 3000) ↗</span>
-                    </a>
-                </div>
-
-                <div class="kpi-grid" style="margin-top:16px;">
-                    <div class="kpi-card">
-                        <div class="kpi-label">Total Active FRP</div>
-                        <div class="kpi-val" id="sp-grafana-frp" style="color:#f97316;">0 MW</div>
-                        <div class="kpi-sub">Dual-Sensor Harmonized</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">PostGIS Query Latency</div>
-                        <div class="kpi-val" id="sp-grafana-latency" style="color:#38bdf8;">0 ms</div>
-                        <div class="kpi-sub">p95 Spatial Bounding Box</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">RL Episode Reward</div>
-                        <div class="kpi-val" id="sp-grafana-reward" style="color:#10b981;">0</div>
-                        <div class="kpi-sub">Mean Policy Rollout</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Forest Protected</div>
-                        <div class="kpi-val" id="sp-grafana-protected" style="color:#10b981;">0 ha</div>
-                        <div class="kpi-sub">Containment Established</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">FIRMS Ingestion Lag</div>
-                        <div class="kpi-val" id="sp-grafana-lag" style="color:#38bdf8;">134s</div>
-                        <div class="kpi-sub">Age of newest satellite acquisition</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-label">Deduplication Drop Ratio</div>
-                        <div class="kpi-val" id="sp-grafana-drop" style="color:#eab308;">42%</div>
-                        <div class="kpi-sub">Redundant Pings Filtered</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-title"><span>📡 Prometheus /metrics Endpoint Stream</span></div>
-                <pre class="code-container" id="sp-prometheus-feed" style="max-height: 260px; overflow-y: auto;"># HELP fireguard_active_frp_megawatts Total active fire radiative power
-# TYPE fireguard_active_frp_megawatts gauge
-fireguard_active_frp_megawatts 0.0
-# HELP fireguard_rl_episode_reward PPO policy mean reward
-# TYPE fireguard_rl_episode_reward gauge
-fireguard_rl_episode_reward 0.0
-# HELP fireguard_query_latency_ms Spatial query duration
-# TYPE fireguard_query_latency_ms gauge
-fireguard_query_latency_ms 0.0</pre>
             </div>
         </div>
     </div>

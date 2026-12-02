@@ -133,7 +133,10 @@ def next_agent(state: AgentState) -> str:
 
 def _bb(state: AgentState) -> Dict[str, Any]:
     b = state.get("bbox") or {}
-    return {k: b.get(k) for k in ("north", "south", "east", "west")}
+    out = {k: b.get(k) for k in ("north", "south", "east", "west")}
+    if b.get("country"):
+        out["country"] = b["country"]
+    return out
 
 
 # ---------------------------------------------------------------------- #
@@ -283,6 +286,78 @@ def template_report(state: AgentState) -> str:
     return "\n".join(lines)
 
 
+# Bangla rendering of the evidence-only report (used when no LLM is configured).
+# Ordered longest-first so longer phrases are replaced before their parts.
+BN_REPORT = [
+    ("_No LLM configured: this report is assembled directly from tool outputs._",
+     "_কোনো LLM সংযুক্ত নেই: এই রিপোর্ট সরাসরি টুলের ফলাফল থেকে তৈরি।_"),
+    ("_Risk index = observed activity, not a validated ignition probability._",
+     "_ঝুঁকি সূচক = পর্যবেক্ষিত আগুনের তৎপরতা, নতুন আগুন লাগার যাচাইকৃত সম্ভাবনা নয়।_"),
+    ("Simulated decision-support output. Not an operational dispatch order.",
+     "সিমুলেটেড সিদ্ধান্ত-সহায়তা। এটি কোনো বাস্তব নির্দেশ নয়।"),
+    ("**Prediction agent — activity risk zones**", "**প্রেডিকশন এজেন্ট — ঝুঁকিপূর্ণ এলাকা**"),
+    ("**Satellite agent (MODIS + VIIRS)**", "**স্যাটেলাইট এজেন্ট (MODIS + VIIRS)**"),
+    ("**RL decision agent — simulated allocation**", "**RL সিদ্ধান্ত এজেন্ট — সিমুলেটেড রিসোর্স বণ্টন**"),
+    ("**Research agent — NASA documentation**", "**রিসার্চ এজেন্ট — NASA ডকুমেন্টেশন**"),
+    ("EarthPulse multi-agent report", "EarthPulse মাল্টি-এজেন্ট রিপোর্ট"),
+    ("the loaded data (global)", "সারা বিশ্ব"),
+    ("raw detections", "মূল শনাক্তকরণ"),
+    ("Harmonized fire events", "সমন্বিত আগুনের ঘটনা"),
+    ("Strongest event", "সবচেয়ে শক্তিশালী ঘটনা"),
+    ("Total FRP", "মোট FRP"),
+    ("night share", "রাতের অংশ"),
+    ("Calendar:", "ক্যালেন্ডার:"),
+    (" day(s), peak ", " দিন, সর্বোচ্চ "),
+    (" with ", " — "),
+    ("Co-observed match rate", "একসাথে দেখা পিক্সেলের মিলের হার"),
+    ("mean distance", "গড় দূরত্ব"),
+    ("mean time gap", "গড় সময়ের ব্যবধান"),
+    ("detections", "শনাক্তকরণ"),
+    ("median FRP", "মধ্যমা FRP"),
+    ("Top anomaly", "প্রধান অস্বাভাবিকতা"),
+    ("reasons:", "কারণ:"),
+    ("24h forecast", "২৪ ঘণ্টার পূর্বাভাস"),
+    ("busiest region near", "সবচেয়ে ব্যস্ত অঞ্চল"),
+    ("events expected vs", "টি ঘটনা প্রত্যাশিত, তুলনায়"),
+    ("in last 24h", "গত ২৪ ঘণ্টায়"),
+    ("Hotspot classes (Random Forest, weak labels)", "হটস্পট শ্রেণি (Random Forest, দুর্বল লেবেল)"),
+    ("NASA POWER weather at top zone", "শীর্ষ এলাকার NASA POWER আবহাওয়া"),
+    ("best policy:", "সেরা নীতি:"),
+    ("return", "রিটার্ন"),
+    ("damage", "ক্ষতি"),
+    ("mean response", "গড় সাড়া সময়"),
+    ("events", "ঘটনা"),
+    ("total", "মোট"),
+    ("Very High", "অতি উচ্চ"),
+    ("(index", "(সূচক"),
+    ("travel", "যাত্রা"),
+    ("team", "দল"),
+    ("rising", "বাড়ছে"),
+    ("falling", "কমছে"),
+    ("stable", "স্থিতিশীল"),
+    ("Some agents reported errors:", "কিছু এজেন্টে ত্রুটি:"),
+    ("unusual feature combination", "অস্বাভাবিক বৈশিষ্ট্যের সমন্বয়"),
+    ("High (", "উচ্চ ("), ("Medium (", "মাঝারি ("), ("Low (", "নিম্ন ("),
+    (" · mean ", " · গড় "), (" at ", " অবস্থান "), ("wind ", "বাতাস "), ("rain ", "বৃষ্টি "),
+    ("Source:", "উৎস:"),
+    ("Printable report (Save as PDF)", "প্রিন্টযোগ্য রিপোর্ট (PDF হিসেবে সেভ করুন)"),
+]
+
+
+def to_bangla(text: str) -> str:
+    # Protect identifiers (feature names, sources, H3 cells) from phrase replacement
+    keep: List[str] = []
+
+    def stash(m):
+        keep.append(m.group(0))
+        return f"\u0000{len(keep) - 1}\u0000"
+
+    text = re.sub(r"`[^`]*`|\b\w+_\w+\b", stash, text)
+    for en, bn in BN_REPORT:
+        text = text.replace(en, bn)
+    return re.sub(r"\u0000(\d+)\u0000", lambda m: keep[int(m.group(1))], text)
+
+
 def _compact(ev: Dict[str, Any]) -> str:
     def trim(o, depth=0):
         if isinstance(o, list):
@@ -314,6 +389,8 @@ def report_agent(state: AgentState) -> Dict[str, Any]:
             errs.append(f"report LLM: {type(exc).__name__}")
     if not answer:
         answer = template_report(state)
+        if lang in ("bn", "banglish"):
+            answer = to_bangla(answer)
 
     action = None
     markers = state.get("map_markers", [])
@@ -342,6 +419,7 @@ def report_agent(state: AgentState) -> Dict[str, Any]:
         from urllib.parse import quote
         region = state.get("region_name")
         url = "/api/reports/fire-summary?format=html" + (f"&region={quote(region)}" if region and region != "Current viewport" else "")
-        answer += f"\n\n📄 Printable report (Save as PDF): [{url}]({url})"
+        label = "প্রিন্টযোগ্য রিপোর্ট (PDF হিসেবে সেভ করুন)" if lang in ("bn", "banglish") else "Printable report (Save as PDF)"
+        answer += f"\n\n📄 {label}: [{url}]({url})"
 
     return {"answer": answer, "action": action, "charts": charts, "llm_used": used, "errors": errs}

@@ -27,6 +27,7 @@ RUN pip install --upgrade pip && \
 # Copy application layers
 COPY backend ./backend
 COPY frontend ./frontend
+COPY knowledge ./knowledge
 
 # Create non-root application user
 RUN useradd --create-home --uid 10001 earthpulse && \

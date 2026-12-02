@@ -11,6 +11,7 @@ None and fall back to their previous behaviour.
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 import threading
 import urllib.request
 from pathlib import Path
@@ -95,6 +96,12 @@ def country_of(lat: float, lon: float) -> Optional[str]:
     """Returns the country name containing the point, or None (ocean / unknown / not loaded)."""
     if not _load():
         return None
+    # ~100 m rounding: detections are revisited by several analytics in one request
+    return _country_cached(round(lat, 3), round(lon, 3))
+
+
+@lru_cache(maxsize=60000)
+def _country_cached(lat: float, lon: float) -> Optional[str]:
     for name, (x0, x1, y0, y1), rings in _index:
         if not (x0 <= lon <= x1 and y0 <= lat <= y1):
             continue

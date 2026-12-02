@@ -144,14 +144,34 @@ class SpatialHotspotIndex:
             return "Bangladesh"
 
         # If points are present, find dominant region name
+        # Country under the centre of the view names a country-scale view
+        from .app.core.countries import country_of
+        if lat_span <= 20.0:
+            centre_country = country_of(c_lat, ((c_lon + 180) % 360) - 180)
+            if centre_country:
+                return centre_country
+
         if points:
+            # Dominant country from Natural Earth borders (sampled for speed)
+            country_counts = defaultdict(int)
+            step = max(1, len(points) // 400)
+            for p in points[::step]:
+                c = p.get("country")
+                if not c or c in ("Global", "Unknown", "Other Region"):
+                    c = country_of(p.get("latitude", 0.0), p.get("longitude", 0.0))
+                if c:
+                    country_counts[c] += 1
+            if country_counts:
+                top = max(country_counts.items(), key=lambda x: x[1])[0]
+                others = len(country_counts) - 1
+                if lat_span > 20.0 and others > 0:
+                    return f"{top} & {others} neighbouring countr{'y' if others == 1 else 'ies'}"
+                return top
             region_counts = defaultdict(int)
             for p in points:
                 region_counts[p.get("region", "Regional Sector")] += 1
             top_region = max(region_counts.items(), key=lambda x: x[1])[0]
-            if lat_span > 20.0:
-                return f"{top_region} & Surrounding Continents"
-            else:
+            if top_region not in ("Unknown", "Regional Sector", "Active Zone"):
                 return top_region
 
         # If no pre-baked points, determine nearest country from global anchors

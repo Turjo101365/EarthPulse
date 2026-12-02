@@ -90,6 +90,25 @@ class RagService:
         if not query or not query.strip():
             return []
 
+        # Hybrid retriever (BM25 + TF-IDF word/char + optional dense, RRF fusion) over
+        # header-aware chunks of knowledge/. Falls back to the vector store below.
+        try:
+            from .hybrid import hybrid_retriever
+            hits = hybrid_retriever.search(query, top_k=k)
+            if hits:
+                # Keep sources whose title/section names a query term, so citations stay relevant
+                from .hybrid import expand_query, tokenize, GLOSSARY, BANGLISH_STOP
+                q_terms = {t for t in tokenize(expand_query(query)) if t not in GLOSSARY and t not in BANGLISH_STOP and len(t) > 1}
+                named = [h for h in hits if q_terms & set(tokenize(f"{h['title']} {h.get('section', '')}"))]
+                hits = (named or hits[:2])[:3]
+                return [{
+                    "id": h["id"], "title": h["title"], "section": h.get("section"), "content": h["content"],
+                    "source": h.get("source"), "dataset": h.get("dataset"), "category": h.get("category"),
+                    "relevance": h["relevance"], "relevance_score": h["relevance"], "fusion_score": h["score"],
+                } for h in hits]
+        except Exception as exc:
+            logger.warning(f"Hybrid retriever unavailable, using vector store: {exc}")
+
         # Detect filters if not explicitly provided
         inferred = self.detect_filters(query)
         dset = dataset_filter or inferred.get("dataset")

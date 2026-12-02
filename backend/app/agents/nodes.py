@@ -184,9 +184,10 @@ def rl_agent(state: AgentState) -> Dict[str, Any]:
 
 @_timed("research")
 def research_agent(state: AgentState) -> Dict[str, Any]:
-    docs = T.call(T.search_nasa_docs, query=state["question"], top_k=4)
-    cites = [{"title": d["title"], "source": d.get("source"), "dataset": d.get("dataset")} for d in docs]
-    return {"evidence": {"documents": docs}, "citations": cites, "cursor": state.get("cursor", 0) + 1}
+    res = T.call(T.search_nasa_docs, query=state["question"], top_k=4)
+    cites = [{"title": c["title"], "source": c.get("source"), "section": c.get("section"),
+              "relevance": c.get("relevance")} for c in res.get("citations", [])]
+    return {"evidence": {"documents": res}, "citations": cites, "cursor": state.get("cursor", 0) + 1}
 
 
 # ---------------------------------------------------------------------- #
@@ -276,9 +277,12 @@ def template_report(state: AgentState) -> str:
     docs = ev.get("documents")
     if docs:
         lines += ["**Research agent — NASA documentation**"]
-        for d in docs[:3]:
-            snippet = re.sub(r"\s+", " ", d["content"])[:260]
-            lines.append(f"- *{d['title']}*: {snippet}…")
+        if docs.get("answer"):
+            lines.append(docs["answer"])
+            for c in docs.get("citations", []):
+                lines.append(f"  [{c['n']}] *{c['title']}* — {c['section']}")
+        else:
+            lines.append("- The knowledge base does not cover this question.")
         lines.append("")
     if state.get("errors"):
         lines.append("_Some agents reported errors: " + "; ".join(state["errors"]) + "_")
@@ -299,6 +303,7 @@ BN_REPORT = [
     ("**Satellite agent (MODIS + VIIRS)**", "**স্যাটেলাইট এজেন্ট (MODIS + VIIRS)**"),
     ("**RL decision agent — simulated allocation**", "**RL সিদ্ধান্ত এজেন্ট — সিমুলেটেড রিসোর্স বণ্টন**"),
     ("**Research agent — NASA documentation**", "**রিসার্চ এজেন্ট — NASA ডকুমেন্টেশন**"),
+    ("The knowledge base does not cover this question.", "নলেজ বেসে এই প্রশ্নের তথ্য নেই।"),
     ("EarthPulse multi-agent report", "EarthPulse মাল্টি-এজেন্ট রিপোর্ট"),
     ("the loaded data (global)", "সারা বিশ্ব"),
     ("raw detections", "মূল শনাক্তকরণ"),

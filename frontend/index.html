@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/static/css/theme_orbit.css">
     <link rel="stylesheet" href="/static/css/pages_orbit.css">
     <link rel="stylesheet" href="/static/css/globe_orbit.css">
+    <link rel="stylesheet" href="/static/css/chat_orbit.css">
     <script>
     // Apply the saved theme before first paint; dark is the default
     (function () { var t = null; try { t = localStorage.getItem('ep-theme'); } catch (e) {} document.documentElement.dataset.theme = (t === 'light' || t === 'dark') ? t : 'dark'; })();
@@ -1548,20 +1549,20 @@ fireguard_query_latency_ms 0.0</pre>
         <!-- Header -->
         <div class="chat-header">
             <div class="chat-header-brand">
-                <div class="chat-brand-icon">🛰️</div>
+                <div class="chat-brand-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#2a1a12"/><g transform="translate(32 33)"><ellipse rx="25" ry="8.5" transform="rotate(-24)" fill="none" stroke="#fb923c" stroke-width="2"/><circle r="13" fill="#d9480f"/><path d="M0 6.5c-3.6 0-5.6-2.6-5.6-5.4 0-3.2 2.6-4.6 3.4-8.4 1.6 1.8 1.4 3.4 1.2 4.6 1.2-1 2.2-2.8 2.4-4.8 2.6 2.4 4.2 5.2 4.2 8.6 0 2.8-2 5.4-5.6 5.4z" fill="#ffe2a8"/><ellipse rx="25" ry="8.5" transform="rotate(32)" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2.2"/></g></svg></div>
                 <div class="chat-brand-titles">
                     <div class="chat-title-row">
-                        <h3>PulseAI Copilot</h3>
-                        <span class="chat-rag-tag">RAG GROUNDED</span>
+                        <h3>PulseAI</h3>
+                        <span class="chat-rag-tag">RAG · Agents</span>
                     </div>
-                    <p class="chat-subtitle"><span class="live-status-dot"></span> NASA FIRMS · ML · RL Prescriptions</p>
+                    <p class="chat-subtitle"><span class="live-status-dot"></span> Live NASA FIRMS · English &amp; বাংলা</p>
                 </div>
             </div>
             <div class="chat-header-actions">
                 <span id="chat-status-pill" class="chat-engine-pill">NASA RAG AI</span>
-                <button id="btn-chatbot-settings" class="chat-btn-icon" title="AI Engine & API Key Settings">⚙️</button>
-                <button id="btn-minimize-chatbot" class="chat-btn-icon" title="Minimize Chat">_</button>
-                <button id="btn-close-chatbot" class="chat-btn-icon" title="Close Chat">&times;</button>
+                <button id="btn-chatbot-settings" class="chat-btn-icon" title="AI engine settings" aria-label="AI engine settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+                <button id="btn-minimize-chatbot" class="chat-btn-icon" title="Minimise" aria-label="Minimise chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                <button id="btn-close-chatbot" class="chat-btn-icon" title="Close" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
             </div>
         </div>
 

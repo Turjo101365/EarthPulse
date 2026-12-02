@@ -802,23 +802,15 @@ class CopilotService:
                         f"4. **Limitations:** Forest canopy attenuation and atmospheric smoke scattering can cause minor underestimation of true surface FRP."
                     )
 
-            # Synthesize using top retrieved chunk
-            c_title = top_doc["title"]
-            c_content = top_doc["content"]
-            second_doc = rag_chunks[1] if len(rag_chunks) > 1 else None
-            extra = f"\n\n{second_doc['content']}" if second_doc and second_doc["relevance"] > 0.3 else ""
-            if is_bn:
-                return (
-                    f"📚 **{c_title}:**\n\n"
-                    f"{c_content}{extra}\n\n"
-                    f"*(তথ্যসূত্র: {top_doc.get('source', 'NASA Documentation')}, প্রাসঙ্গিকতা: {top_doc['relevance']:.2f})*"
-                )
-            else:
-                return (
-                    f"📚 **{c_title}:**\n\n"
-                    f"{c_content}{extra}\n\n"
-                    f"*(Source: {top_doc.get('source', 'NASA Documentation')}, Relevance: {top_doc['relevance']:.2f})*"
-                )
+            # Cited extractive answer from the hybrid retriever (no raw document dumps)
+            from ..rag.hybrid import hybrid_retriever
+            res = hybrid_retriever.answer(message)
+            if res.get("answer"):
+                cites = "\n".join(f"[{c['n']}] {c['title']} — {c['section']}" for c in res["citations"])
+                if is_bn:
+                    return (f"📚 **নলেজ বেস থেকে উত্তর** _(মূল ডকুমেন্ট ইংরেজিতে)_\n\n{res['answer']}\n\n"
+                            f"**তথ্যসূত্র:**\n{cites}")
+                return f"📚 **From the knowledge base:**\n\n{res['answer']}\n\n**Sources:**\n{cites}"
 
         # Out-of-knowledge fallback guardrail
         if is_bn:

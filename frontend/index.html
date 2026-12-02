@@ -12,6 +12,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/intelligence.css">
+    <link rel="stylesheet" href="/static/css/theme_orbit.css">
+    <script>
+    // Apply saved theme before first paint (light by default, like a printed report)
+    (function () { try { var t = localStorage.getItem('ep-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
     <script>
     window.onerror = function(msg, url, line, col, error) {
         console.error('CLIENT ERROR:', msg, url, line, col, error);
@@ -50,6 +56,10 @@
 
         <!-- Segmented View Mode Switcher & Tactical Actions -->
         <div class="view-mode-switcher">
+            <button id="btn-open-overview" class="mode-btn" title="Overview">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+                <span data-i18n="nav.overview">Overview</span>
+            </button>
             <button id="view-mode-globe" class="mode-btn active" title="3D Photorealistic Orbital Globe">
                 <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
                 <span>3D Globe</span>
@@ -62,6 +72,10 @@
             <button id="btn-firms-analytics" class="mode-btn analytics-btn" title="Inspect Broader Earth Environmental Analytics">
                 <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 <span>Earth Impact</span>
+            </button>
+            <button id="btn-open-intel" class="mode-btn intel-btn" title="Fire Intelligence: MODIS x VIIRS harmonization, fire calendar, ML, RL and multi-agent AI">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/><path d="M5 21h14"/></svg>
+                <span>Fire Intel</span>
             </button>
 
             <span class="header-nav-divider"></span>
@@ -94,6 +108,15 @@
 
             <div class="lod-badge-container">
                 <span class="lod-tag" id="lod-badge">LOD 1 • Space View</span>
+            </div>
+            <div class="header-prefs">
+                <div class="lang-switch" role="group" aria-label="Language">
+                    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+                    <button type="button" data-lang="bn" aria-pressed="false">বাং</button>
+                </div>
+                <button type="button" id="btn-theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                </button>
             </div>
         </div>
     </header>
@@ -681,6 +704,204 @@
     <!-- ========================================================================= -->
 
     <!-- PAGE 1: Earth Impact & Biosphere Analytics -->
+    <!-- PAGE: Overview (landing) -->
+    <div id="fullscreen-page-overview" class="fullscreen-subsystem-page orbit-page">
+        <div class="ov-strip" role="note">
+            <span class="ov-strip-dot" aria-hidden="true"></span>
+            <strong data-i18n="strip.label">Live</strong>
+            <span data-i18n="strip.text">NASA FIRMS near-real-time feed · monitoring signals, not emergency warnings</span>
+        </div>
+
+        <section class="ov-hero">
+            <div class="ov-hero-glow" aria-hidden="true"></div>
+            <div class="ov-wrap ov-hero-grid">
+                <div class="ov-hero-copy">
+                    <span class="ov-badge" data-i18n="hero.badge">NASA SPACE APPS 2026 · MODIS × VIIRS</span>
+                    <h1 class="ov-h1"><span data-i18n="hero.h1a">See every fire twice.</span> <span data-i18n="hero.h1b">Count it</span> <em data-i18n="hero.h1c">once.</em></h1>
+                    <p class="ov-lead" data-i18n="hero.lead">EarthPulse matches MODIS and VIIRS fire detections into one record, builds a consistent burning-activity calendar, and shows where activity is rising and how response teams could be sent.</p>
+                    <div class="ov-actions">
+                        <a class="ov-btn ov-btn-dark" href="#globe" data-i18n="hero.cta1">Open the 3D globe →</a>
+                        <a class="ov-btn ov-btn-ghost" href="#ov-steps" data-scroll data-i18n="hero.cta2">How it works</a>
+                    </div>
+                </div>
+
+                <article class="ov-live-card" aria-label="Live NASA FIRMS summary">
+                    <header class="ov-live-head">
+                        <span data-i18n="live.title">LIVE · NASA FIRMS NRT</span>
+                        <span id="ov-live-window">LAST 24 H</span>
+                    </header>
+                    <div class="ov-live-tiles">
+                        <div class="ov-tile">
+                            <div class="ov-tile-k"><i class="ov-dot" style="--c:var(--o-modis)"></i>MODIS</div>
+                            <div class="ov-tile-v" id="ov-modis">—</div>
+                            <div class="ov-tile-s" data-i18n="live.modis">Terra + Aqua · 1 km</div>
+                            <div class="ov-meter"><span id="ov-modis-bar" style="--w:0%; --c:var(--o-modis)"></span></div>
+                        </div>
+                        <div class="ov-tile">
+                            <div class="ov-tile-k"><i class="ov-dot" style="--c:var(--o-viirs)"></i>VIIRS</div>
+                            <div class="ov-tile-v" id="ov-viirs">—</div>
+                            <div class="ov-tile-s" data-i18n="live.viirs">NOAA-20/21 · 375 m</div>
+                            <div class="ov-meter"><span id="ov-viirs-bar" style="--w:0%; --c:var(--o-viirs)"></span></div>
+                        </div>
+                        <div class="ov-tile">
+                            <div class="ov-tile-k"><i class="ov-dot" style="--c:var(--o-both)"></i><span data-i18n="live.events">Fire events</span></div>
+                            <div class="ov-tile-v" id="ov-events">—</div>
+                            <div class="ov-tile-s"><span id="ov-both">—</span> <span data-i18n="live.both">seen by both</span></div>
+                            <div class="ov-meter"><span id="ov-both-bar" style="--w:0%; --c:var(--o-both)"></span></div>
+                        </div>
+                    </div>
+                    <div class="ov-live-cal">
+                        <div class="ov-live-cal-head"><span data-i18n="live.cal">Harmonized events per day</span><span class="ov-legend"><i style="--c:var(--o-both)"></i>both <i style="--c:var(--o-modis)"></i>MODIS <i style="--c:var(--o-viirs)"></i>VIIRS</span></div>
+                        <div id="ov-cal-bars" class="ov-cal-bars" role="img" aria-label="Daily harmonized events"></div>
+                    </div>
+                    <div class="ov-live-top" id="ov-top-event">—</div>
+                    <p class="ov-fine" data-i18n="live.fine">Refreshed every 3 hours from NASA FIRMS. A harmonized event is one MODIS pixel plus the VIIRS pixels inside its footprint, or a VIIRS-only group.</p>
+                </article>
+            </div>
+        </section>
+
+        <div class="ov-marquee" aria-label="Data sources">
+            <span class="ov-marquee-label" data-i18n="marquee.label">DATA SOURCES</span>
+            <div class="ov-marquee-track"><div class="ov-marquee-inner">
+                <span>NASA FIRMS</span><span>MODIS C6.1 · Terra</span><span>MODIS C6.1 · Aqua</span><span>VIIRS 375 m · NOAA-20</span><span>VIIRS 375 m · NOAA-21</span><span>VIIRS 375 m · S-NPP</span><span>NASA POWER</span><span>H3 grid</span><span>OpenStreetMap</span>
+                <span aria-hidden="true">NASA FIRMS</span><span aria-hidden="true">MODIS C6.1 · Terra</span><span aria-hidden="true">MODIS C6.1 · Aqua</span><span aria-hidden="true">VIIRS 375 m · NOAA-20</span><span aria-hidden="true">VIIRS 375 m · NOAA-21</span><span aria-hidden="true">VIIRS 375 m · S-NPP</span><span aria-hidden="true">NASA POWER</span><span aria-hidden="true">H3 grid</span><span aria-hidden="true">OpenStreetMap</span>
+            </div></div>
+        </div>
+
+        <section class="ov-section">
+            <div class="ov-wrap ov-split">
+                <h2 class="ov-h2" data-i18n="s1.h">Two sensors see the same fire differently.</h2>
+                <div>
+                    <p class="ov-p" id="ov-s1-text" data-i18n="s1.p">A MODIS pixel is about 1 km wide; a VIIRS pixel is 375 m. One MODIS fire pixel usually holds several VIIRS pixels, and the satellites pass at different times. Matching by position alone double-counts fires.</p>
+                    <div class="ov-stats">
+                        <div><div class="ov-stat-k" data-i18n="s1.k1">MODIS pixel</div><div class="ov-stat-v">1 <small>km</small></div></div>
+                        <div><div class="ov-stat-k" data-i18n="s1.k2">VIIRS pixel</div><div class="ov-stat-v">375 <small>m</small></div></div>
+                        <div><div class="ov-stat-k" data-i18n="s1.k3">Aqua → VIIRS gap</div><div class="ov-stat-v"><span id="ov-gap">—</span> <small>min</small></div></div>
+                    </div>
+                    <p class="ov-source"><span data-i18n="s1.src">Source: NASA FIRMS NRT, matched pairs in the last 24 h.</span> <a href="#intelligence" data-i18n="s1.link">See the matching →</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="ov-section ov-band-tint">
+            <div class="ov-wrap ov-split">
+                <div>
+                    <h2 class="ov-h2" data-i18n="s2.h">Where fire activity is highest now.</h2>
+                    <p class="ov-sub" data-i18n="s2.sub">Ranked by detections and fire radiative power.</p>
+                </div>
+                <div>
+                    <ol id="ov-zones" class="ov-zones"><li class="ov-empty">Loading…</li></ol>
+                    <p class="ov-warn"><span aria-hidden="true">⚠</span> <span data-i18n="s2.warn">An activity index from observed detections. It is not a forecast of where new fires will start.</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="ov-section" id="ov-steps">
+            <div class="ov-wrap ov-split">
+                <div>
+                    <h2 class="ov-h2" data-i18n="s3.h">Five steps, from pixel to plan.</h2>
+                    <p class="ov-sub" data-i18n="s3.sub">Each step feeds the next.</p>
+                </div>
+                <ol class="ov-steps">
+                    <li><span class="ov-step-n">1</span><div><h3 data-i18n="st1.h">Collect detections</h3><p data-i18n="st1.p">Pull MODIS and VIIRS active-fire records from NASA FIRMS every three hours.</p><a href="#globe" data-i18n="st1.a">Open the globe →</a></div></li>
+                    <li><span class="ov-step-n">2</span><div><h3 data-i18n="st2.h">Harmonize the sensors</h3><p data-i18n="st2.p">Match pixels by footprint and overpass time. Every source ID is kept, so matching can be re-run.</p><a href="#intelligence" data-i18n="st2.a">See the calendar →</a></div></li>
+                    <li><span class="ov-step-n">3</span><div><h3 data-i18n="st3.h">Find risk and anomalies</h3><p data-i18n="st3.p">Rank active zones, flag unusual days with an Isolation Forest, and forecast the next 24 hours with a GRU.</p><a href="#intelligence" data-i18n="st3.a">Open Fire Intel →</a></div></li>
+                    <li><span class="ov-step-n">4</span><div><h3 data-i18n="st4.h">Test a response plan</h3><p data-i18n="st4.p">Compare DQN and PPO dispatch agents against simple rules in a simulated fire scenario.</p><a href="#intelligence" data-i18n="st4.a">Run the simulation →</a></div></li>
+                    <li><span class="ov-step-n">5</span><div><h3 data-i18n="st5.h">Ask in your language</h3><p data-i18n="st5.p">Ask in English or Bangla. A supervisor sends the question to satellite, prediction, RL and research agents.</p><a href="#" data-open-chat data-i18n="st5.a">Ask PulseAI →</a></div></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="ov-section ov-band-cream">
+            <div class="ov-wrap ov-split">
+                <h2 class="ov-h2" data-i18n="s4.h">What it can’t do.</h2>
+                <div>
+                    <p class="ov-warn"><span aria-hidden="true">⚠</span> <span data-i18n="s4.lead">Results here are monitoring signals and what-ifs, never official warnings or orders.</span></p>
+                    <div class="ov-limits">
+                        <div><h3 data-i18n="l1.h">Detections, not confirmed fires</h3><p data-i18n="l1.p">A hotspot is a thermal anomaly. Gas flares, industry and volcanoes also appear.</p></div>
+                        <div><h3 data-i18n="l2.h">NRT data gets replaced</h3><p data-i18n="l2.p">Near-real-time records are superseded by science-quality products after 2 to 5 months.</p></div>
+                        <div><h3 data-i18n="l3.h">Simulated response</h3><p data-i18n="l3.p">The RL fire model is simplified and population exposure is simulated.</p></div>
+                        <div><h3 data-i18n="l4.h">Weak labels</h3><p data-i18n="l4.p">The hotspot classifier learns from FIRMS confidence and persistence, not field checks.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ov-section">
+            <div class="ov-wrap ov-split">
+                <div>
+                    <h2 class="ov-h2" data-i18n="s5.h">Goals it aims to support.</h2>
+                    <p class="ov-sub" data-i18n="s5.sub">UN Sustainable Development Goals</p>
+                </div>
+                <div class="ov-sdgs">
+                    <div><span class="ov-sdg-n">3</span><span data-i18n="g3">Good health</span><small>Target 3.9</small></div>
+                    <div><span class="ov-sdg-n">11</span><span data-i18n="g11">Sustainable cities</span><small>Target 11.5</small></div>
+                    <div><span class="ov-sdg-n">13</span><span data-i18n="g13">Climate action</span><small>Target 13.1</small></div>
+                    <div><span class="ov-sdg-n">15</span><span data-i18n="g15">Life on land</span><small>Target 15.1</small></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ov-section ov-band-tint">
+            <div class="ov-wrap ov-split">
+                <h2 class="ov-h2" data-i18n="s6.h">Sources.</h2>
+                <table class="ov-sources">
+                    <tr><td><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a></td><td data-i18n="src1">MODIS and VIIRS active fires, 24 h and 7 day NRT feeds. Used everywhere.</td></tr>
+                    <tr><td><a href="https://modis-fire.umd.edu/" target="_blank" rel="noopener">MODIS C6.1</a></td><td data-i18n="src2">Terra and Aqua, 1 km. Long baseline used as the FRP reference.</td></tr>
+                    <tr><td><a href="https://www.earthdata.nasa.gov/data/instruments/viirs" target="_blank" rel="noopener">VIIRS 375 m</a></td><td data-i18n="src3">NOAA-20, NOAA-21 and Suomi-NPP. Finer pixels, more small fires.</td></tr>
+                    <tr><td><a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a></td><td data-i18n="src4">Temperature, humidity and wind for the response simulation.</td></tr>
+                    <tr><td><a href="https://h3geo.org/" target="_blank" rel="noopener">H3</a></td><td data-i18n="src5">Hexagonal grid for risk zones, anomalies and regions.</td></tr>
+                    <tr><td><a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a></td><td data-i18n="src6">Place search for “fly to” and chat questions.</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <footer class="ov-footer">
+            <div class="ov-wrap">
+                <div class="ov-footer-cta">
+                    <h2 data-i18n="f.h">Watch the planet’s fires from orbit.</h2>
+                    <div class="ov-actions">
+                        <a class="ov-btn ov-btn-gold" href="#globe" data-i18n="f.cta1">Open the 3D globe →</a>
+                        <a class="ov-btn ov-btn-outline" href="#intelligence" data-i18n="f.cta2">Fire Intel</a>
+                    </div>
+                </div>
+                <div class="ov-footer-grid">
+                    <div>
+                        <div class="ov-footer-brand"><img src="/static/assets/logos/logo_concept_06_squircle_app_icon.jpg" alt="" width="36" height="36"><div><strong>EarthPulse</strong><span data-i18n="f.tag">Wildfire harmonization &amp; decision support</span></div></div>
+                        <p data-i18n="f.about">An open prototype that harmonizes NASA MODIS and VIIRS fire detections. Simulations and forecasts are decision support; people decide.</p>
+                    </div>
+                    <div><h4 data-i18n="f.explore">Explore</h4><a href="#overview">Overview</a><a href="#globe">3D Globe</a><a href="#intelligence">Fire Intel</a><a href="#impact">Earth Impact</a><a href="#rl">RL Dispatch</a><a href="/docs" target="_blank" rel="noopener">API docs</a></div>
+                    <div><h4 data-i18n="f.data">Data sources</h4><span>NASA FIRMS</span><span>MODIS C6.1</span><span>VIIRS 375 m</span><span>NASA POWER</span><span>H3</span></div>
+                    <div><h4 data-i18n="f.built">Built by</h4><span>Tanmoy Chowdhury Turjo</span><div class="ov-footer-badge"><strong>NASA Space Apps 2026</strong><span>Harmonization of MODIS and VIIRS Hot Spots</span></div></div>
+                </div>
+                <div class="ov-footer-bottom">
+                    <span>© 2026 Tanmoy Chowdhury Turjo</span>
+                    <span class="ov-footer-links"><a href="https://github.com/Turjo101365/EarthPulse" target="_blank" rel="noopener">Source code</a><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a><a href="#overview" data-scroll-top data-i18n="f.top">Back to top ↑</a></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- PAGE: Fire Intelligence (harmonization, calendar, ML, RL, agents, alerts, reports) -->
+    <div id="fullscreen-page-intelligence" class="fullscreen-subsystem-page orbit-page">
+        <div class="subsystem-page-wrapper intel-page">
+            <div class="subsystem-page-header">
+                <div class="sph-title">
+                    <h2>Fire Intelligence · MODIS × VIIRS</h2>
+                    <p>Harmonized burning-activity calendar, sensor comparison, ML risk &amp; anomalies, RL decision support and multi-agent AI</p>
+                </div>
+                <div class="intel-controls">
+                    <label class="intel-field"><span>Region</span><select id="intel-region"><option value="">Global</option></select></label>
+                    <label class="intel-field"><span>Window</span><select id="intel-window"><option value="24h">Last 24 h</option><option value="7d">Last 7 days</option></select></label>
+                    <button id="intel-refresh" class="intel-btn-secondary" title="Download the latest NASA FIRMS NRT feeds and re-run harmonization">Refresh FIRMS</button>
+                    <button class="btn-back-to-globe">← Back to 3D Globe</button>
+                </div>
+            </div>
+            <div id="intel-status" class="intel-status">Loading harmonized data…</div>
+            <div id="intel-root"></div>
+        </div>
+    </div>
+
     <div id="fullscreen-page-impact" class="fullscreen-subsystem-page">
         <div class="subsystem-page-wrapper">
             <div class="subsystem-page-header">
@@ -1313,6 +1534,10 @@ fireguard_query_latency_ms 0.0</pre>
                     <input type="checkbox" id="chat-attach-viewport" checked>
                     <span>🛰️ Attach Viewport</span>
                 </label>
+                <label class="chat-toggle-label" title="Route questions through the LangGraph supervisor and the Satellite, Prediction, RL, Research and Report agents">
+                    <input type="checkbox" id="chat-multi-agent">
+                    <span>🤖 Multi-Agent</span>
+                </label>
                 <button id="btn-clear-chat" class="chat-btn-clear" title="Clear conversation history">Clear</button>
             </div>
             <div class="chat-input-row">
@@ -1362,6 +1587,9 @@ fireguard_query_latency_ms 0.0</pre>
     </div>
 
     <!-- Immediate Tactical Header Actions & Subsystem SPA Page Router -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="/static/js/intelligence_controller.js"></script>
+    <script src="/static/js/overview_controller.js"></script>
     <script src="/static/js/header_actions.js"></script>
     <script src="/static/js/page_controller.js"></script>
 

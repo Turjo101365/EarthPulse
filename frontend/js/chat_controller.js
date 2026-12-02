@@ -46,6 +46,7 @@ export class ChatController {
         this.suggestionsContainer = document.getElementById('chat-suggestions-container');
         this.statusPill = document.getElementById('chat-status-pill');
         this.attachViewportToggle = document.getElementById('chat-attach-viewport');
+        this.multiAgentToggle = document.getElementById('chat-multi-agent');
 
         // Settings modal elements
         this.settingsModal = document.getElementById('chat-settings-modal');
@@ -297,7 +298,9 @@ export class ChatController {
                 } : null
             };
 
-            const res = await fetch('/api/chat', {
+            // Multi-agent mode routes through the LangGraph supervisor + specialist agents
+            const useAgents = Boolean(this.multiAgentToggle?.checked);
+            const res = await fetch(useAgents ? '/api/agent/chat' : '/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -530,8 +533,14 @@ export class ChatController {
         // Bold: **text**
         escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
-        // Italic: *text*
+        // Italic: *text* and _text_ (underscore form only at word boundaries,
+        // so identifiers like nasa_firms_nrt_24h stay intact)
         escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        escaped = escaped.replace(/(^|\s)_([^_\n]+)_(?=[\s.,;:)]|$)/gm, '$1<em>$2</em>');
+
+        // Links: [text](/api/...) or [text](https://...)
+        escaped = escaped.replace(/\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)/g,
+            (m, label, url) => `<a href="${url.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="chat-web-source-link">${label}</a>`);
 
         // Bullet lists
         escaped = escaped.replace(/^\s*-\s+(.+)$/gm, '<li>$1</li>');

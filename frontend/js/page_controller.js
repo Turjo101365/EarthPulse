@@ -39,7 +39,11 @@
             this.dpadContainer = document.getElementById('dpad-container');
 
             // Fullscreen page containers
+            this.btnIntel = document.getElementById('btn-open-intel');
+            this.btnOverview = document.getElementById('btn-open-overview');
             this.pages = {
+                overview: document.getElementById('fullscreen-page-overview'),
+                intelligence: document.getElementById('fullscreen-page-intelligence'),
                 impact: document.getElementById('fullscreen-page-impact'),
                 architecture: document.getElementById('fullscreen-page-architecture'),
                 rl: document.getElementById('fullscreen-page-rl'),
@@ -52,11 +56,14 @@
 
             // Hash routing support (e.g. #impact, #architecture)
             window.addEventListener('hashchange', () => this.handleHashChange());
-            if (window.location.hash) {
-                const target = window.location.hash.replace('#', '');
-                if (this.pages[target]) {
-                    this.showPage(target);
-                }
+            // Landing route: no hash -> Overview; #globe -> 3D globe
+            const target = window.location.hash.replace('#', '');
+            if (this.pages[target]) {
+                this.showPage(target);
+            } else if (target === 'globe') {
+                this.showPage('globe');
+            } else if (!target && this.pages.overview) {
+                this.showPage('overview');
             }
 
             console.log('⚡ EarthPulse 3D: Page Controller (SPA Subsystem Router) initialized');
@@ -75,6 +82,20 @@
                 this.btnImpact.addEventListener('click', (e) => {
                     e.preventDefault();
                     this.showPage('impact');
+                });
+            }
+
+            if (this.btnOverview) {
+                this.btnOverview.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.showPage('overview');
+                });
+            }
+
+            if (this.btnIntel) {
+                this.btnIntel.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.showPage('intelligence');
                 });
             }
 
@@ -117,19 +138,25 @@
 
         handleHashChange() {
             const hash = window.location.hash.replace('#', '');
-            if (hash === 'globe' || !hash) {
-                this.showPage('globe');
-            } else if (this.pages[hash]) {
+            if (hash === 'globe') {
+                if (this.currentPage !== 'globe') this.showPage('globe');
+            } else if (!hash) {
+                if (this.currentPage !== 'overview' && this.pages.overview) this.showPage('overview');
+            } else if (this.pages[hash] && this.currentPage !== hash) {
                 this.showPage(hash);
             }
         }
 
         showPage(pageName) {
             this.currentPage = pageName;
-            window.location.hash = pageName === 'globe' ? '' : pageName;
+            const wanted = pageName === 'overview' ? '' : pageName;
+            if (window.location.hash.replace('#', '') !== wanted) {
+                history.replaceState(null, '', wanted ? `#${wanted}` : window.location.pathname);
+            }
+            document.body.dataset.page = pageName;
 
             // Update Header button active states
-            const allBtns = [this.btnGlobe, this.btnImpact, this.btnArch, this.btnRL, this.btnGrafana, this.btnLangSmith];
+            const allBtns = [this.btnOverview, this.btnGlobe, this.btnIntel, this.btnImpact, this.btnArch, this.btnRL, this.btnGrafana, this.btnLangSmith];
             allBtns.forEach(b => b?.classList.remove('active'));
 
             // Hide all full-screen pages
@@ -161,6 +188,14 @@
 
             // Highlight corresponding header button
             switch (pageName) {
+                case 'overview':
+                    this.btnOverview?.classList.add('active');
+                    window.overviewController?.load();
+                    break;
+                case 'intelligence':
+                    this.btnIntel?.classList.add('active');
+                    window.intelligenceController?.load();
+                    break;
                 case 'impact':
                     this.btnImpact?.classList.add('active');
                     this.loadImpactData(this.currentTimeRange);

@@ -17,6 +17,7 @@
 ---
 
 ## Table of Contents
+1. [Fire Intelligence Platform (v3)](#fire-intelligence-platform-v3)
 1. [Why EarthPulse?](#why-earthpulse)
 2. [What EarthPulse Does](#what-earthpulse-does)
 3. [Camera-Driven Telemetry Lifecycle](#camera-driven-telemetry-lifecycle)
@@ -32,6 +33,85 @@
 13. [Project Context & Engineering Background](#project-context--engineering-background)
 14. [Roadmap & Future Enhancements](#roadmap--future-enhancements)
 15. [License & Acknowledgments](#license--acknowledgments)
+
+---
+
+## Fire Intelligence Platform (v3)
+
+EarthPulse v3 turns the hotspot viewer into a **satellite data + ML + RL + agentic AI** platform for the NASA Space Apps challenge *Harmonization of MODIS and VIIRS Hot Spots*. The core deliverable stays the harmonized burning-activity calendar; the ML, RL and agent layers support it.
+
+| Module | What it does | Where |
+|:---|:---|:---|
+| **Footprint-aware matcher** | Links every VIIRS pixel to the MODIS pixel whose footprint contains it (distance ≤ ½·MODIS diagonal + ½·VIIRS diagonal + 0.4 km, \|Δt\| ≤ 120 min). Groups unmatched VIIRS pixels per overpass. Never drops or edits an observation: each event keeps `modis_ids` / `viirs_ids`. Fits a log-log FRP calibration on matched pairs. | `backend/app/harmonizer/matching.py` |
+| **Fire activity calendar** | Daily, monthly and hour-of-day × day calendars split into MODIS+VIIRS / MODIS-only / VIIRS-only events. | `backend/app/harmonizer/fire_calendar.py` |
+| **Random Forest classifier** | Vegetation fire / possible false detection / other thermal anomaly from radiometry, pixel geometry, solar time and density (weak labels). | `backend/app/ml/hotspot_classifier.py` |
+| **GRU forecaster** | Next-24 h event count per H3-res-2 region from 48 h of hourly history; learns a correction on top of persistence. | `backend/app/ml/activity_forecaster.py` |
+| **Isolation Forest** | Unusual H3-res-4 cell-days with human-readable reasons, plus FRP spikes above p99.9. | `backend/app/ml/anomaly_detector.py` |
+| **RL decision support** | Gymnasium `FireResponseEnv` (N fire clusters, K teams, reward `R = −(αT + βD + γC + δE)`), trained **DQN** and **PPO** agents benchmarked against FIFO, nearest-team-first, highest-risk-first and random. | `backend/app/rl/` |
+| **LangGraph multi-agent** | Supervisor → Satellite / Prediction / RL / Research agents → Report agent, built on LangChain tools. Works without an LLM key (evidence-only report); with OpenAI, Anthropic or NVIDIA (Nemotron) keys it routes and writes with the LLM. LangSmith traces every run when `LANGSMITH_API_KEY` is set. | `backend/app/agents/` |
+| **Alerts & reports** | FRP spikes, anomalies, new clusters, Very High zones, rising forecasts and data freshness; printable HTML (save as PDF), Markdown and JSON reports. | `backend/app/alerts/`, `backend/app/reports/` |
+| **Background ingestion** | Re-downloads the FIRMS 24 h and 7 day NRT feeds (MODIS, VIIRS NOAA-20/21, S-NPP) every `FIRMS_REFRESH_HOURS` and re-harmonizes. | `backend/app/core/hotspot_store.py` |
+| **Web UI** | New **Overview** landing page (EN / বাংলা, light / dark) and **Fire Intel** dashboard; the PulseAI chat gains a **Multi-Agent** toggle. | `frontend/js/overview_controller.js`, `frontend/js/intelligence_controller.js` |
+
+### Measured results (NASA FIRMS NRT, 25 Nov – 2 Dec 2026)
+
+These numbers come from the live feeds on the date above and will change as the feeds update.
+
+- **Harmonization (24 h):** 122,522 detections (7,102 MODIS, 115,420 VIIRS) → 64,762 events; 35.6 % of co-observed MODIS pixels matched, 3.6 VIIRS pixels per matched MODIS pixel, mean distance 0.89 km, mean time gap 99 min. Aqua's drifted orbit now crosses ~1.5–2 h after NOAA-20/21, which is why the default window is 120 min rather than 60.
+- **Matcher validation:** on a controlled benchmark (simulated VIIRS pixels placed in and around real MODIS footprints) precision 0.996, recall 0.998, F1 0.997. This validates the algorithm, not real-world sensor agreement.
+- **Random Forest (7 days, spatial 2° block hold-out):** vegetation fire F1 0.95, possible false detection F1 0.82, static thermal anomaly F1 0.25 (PR-AUC 0.34); macro F1 0.67. Static sources are hard to separate from radiometry alone.
+- **GRU 24 h forecast (chronological split):** MAE 24.8 / RMSE 69.9 events vs persistence 25.8 / 71.9 and ridge 31.4 / 97.6. A modest gain; 7 days is a short record.
+- **Isolation Forest:** recall@K = 1.0 on injected extreme cell-days.
+- **RL (200 seeded episodes, 10 clusters, 3 teams):** nearest-team-first −42.4, PPO −43.6, DQN −43.9, highest-risk-first −66.3, FIFO −66.6, random −81.3 (mean return; std ≈ 18). The learned agents match the strongest heuristic within noise and beat the other baselines by ~35 %.
+
+### Quick start
+
+```bash
+pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements.txt
+```
+
+```bash
+python -m uvicorn backend.main:app --port 8050
+```
+
+Open `http://localhost:8050/` for the Overview and `#intelligence` for Fire Intel. The first request downloads the FIRMS feeds. To retrain the models on the latest 7 days:
+
+```bash
+curl -X POST "http://localhost:8050/api/ml/advanced/train?models=rf,gru&window=7d"
+```
+
+```bash
+curl -X POST "http://localhost:8050/api/rl/v2/train?algo=ppo"
+```
+
+Tests run offline on synthetic fixtures:
+
+```bash
+python -m pytest backend/tests -q
+```
+
+### New API endpoints
+
+| Method | Route | Purpose |
+|:---:|:---|:---|
+| `GET` | `/api/intel/summary`, `/calendar`, `/sensors`, `/events`, `/risk-zones` | Harmonized data views (`region=brazil` or `region=N,S,E,W`, `window=24h|7d`) |
+| `GET` | `/api/intel/harmonization?evaluate=true` | Matcher metrics + controlled benchmark |
+| `POST` | `/api/intel/refresh` | Download FIRMS feeds and re-harmonize (background) |
+| `GET` | `/api/ml/anomalies`, `/api/ml/activity-forecast`, `/api/ml/hotspot-classes` | Isolation Forest, GRU, Random Forest |
+| `POST` | `/api/ml/advanced/train` | Retrain RF + GRU (background) |
+| `GET/POST` | `/api/rl/v2/status`, `/train`, `/benchmark`, `/recommend` | RL agents, benchmark, simulated response plan |
+| `POST` | `/api/agent/chat` | LangGraph multi-agent answer with trace, map action and charts |
+| `GET` | `/api/agent/graph`, `/api/agent/runs` | Graph, tools, LLM / LangSmith status, recent runs |
+| `GET` | `/api/alerts`, `/api/reports/fire-summary?format=html|md|json` | Alerts and reports |
+| `GET` | `/api/weather?lat=&lon=` | NASA POWER daily weather |
+
+### Limitations
+
+- A hotspot is a thermal detection, not a confirmed fire. NRT records are replaced by science-quality products after ~2–5 months.
+- The risk index ranks observed activity; it is not a validated ignition probability.
+- The RL environment is a simplified fire model with simulated population exposure. Its plans are decision-support experiments, never operational orders.
+- The classifier uses weak labels. SAC and multi-agent PPO (MAPPO) are not implemented yet.
+- Results are computed in memory; `backend/db/init.sql` defines the tables for persisting raw, harmonized, prediction, RL, agent and alert records.
 
 ---
 
@@ -372,7 +452,7 @@ EarthPulse was engineered as a high-performance geospatial intelligence system b
 
 ## Roadmap & Future Enhancements
 
-- [ ] **Automated NASA FIRMS Ingestion Worker**: Background cron scheduler periodically fetching live NRT CSVs from NASA FIRMS servers.
+- [x] **Automated NASA FIRMS Ingestion Worker**: Background cron scheduler periodically fetching live NRT CSVs from NASA FIRMS servers.
 - [ ] **Custom Machine Learning Calibration Panel**: UI slider interface allowing researchers to adjust MODIS vs. VIIRS regression weights in real time.
 - [ ] **Wildfire Perimeter Propagation Simulation**: Cellular-automata smoke and fire spread projection based on local wind vectors and vegetation fuel index.
 - [ ] **Progressive Web App (PWA) Offline Caching**: Complete offline capability for pre-cached regional tile packages.

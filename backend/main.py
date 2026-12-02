@@ -32,6 +32,7 @@ from .app.telemetry import metrics_manager, langsmith_tracer
 from .app.rag import rag_retriever
 from .app.chat import copilot_service
 from .db import db_manager
+from .app.api import intelligence_router, start_background_workers
 
 app = FastAPI(
     title="FireGuard AI: NASA Multi-Sensor Wildfire Mission Control",
@@ -49,6 +50,9 @@ app.add_middleware(
 )
 
 FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+
+# Harmonization v3, ML/RL engines, LangGraph agents, alerts and reports
+app.include_router(intelligence_router)
 
 # Active WebSocket client connections
 active_websockets: List[WebSocket] = []
@@ -74,6 +78,9 @@ async def startup_db_connection():
             ingestion_pipeline.ingest_all_knowledge()
     except Exception as e:
         print(f"Notice: DB startup skipped ({e})")
+
+    # Periodic NASA FIRMS NRT refresh + harmonization (FIRMS_REFRESH_HOURS, 0 disables)
+    start_background_workers()
 
 # =========================================================================
 # 0. PostgreSQL & pgvector Database Endpoints

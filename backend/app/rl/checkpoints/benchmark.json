@@ -1,0 +1,79 @@
+{
+  "episodes": 200,
+  "seed": 12345,
+  "n_clusters": 10,
+  "n_teams": 3,
+  "reward": "R = -(alpha*T + beta*D + gamma*C + delta*E), alpha=1, beta=1, gamma=0.3, delta=2",
+  "results": {
+    "random": {
+      "mean_return": -81.27,
+      "std_return": 37.08,
+      "mean_response_time_h": 1.703,
+      "mean_damage": 33.18,
+      "mean_cost": 15.02,
+      "mean_exposure": 9.274,
+      "containment_rate": 1.0,
+      "invalid_actions": 0
+    },
+    "fifo": {
+      "mean_return": -66.62,
+      "std_return": 31.27,
+      "mean_response_time_h": 1.65,
+      "mean_damage": 26.57,
+      "mean_cost": 12.75,
+      "mean_exposure": 7.486,
+      "containment_rate": 1.0,
+      "invalid_actions": 0
+    },
+    "nearest_team_first": {
+      "mean_return": -42.39,
+      "std_return": 17.38,
+      "mean_response_time_h": 1.164,
+      "mean_damage": 17.24,
+      "mean_cost": 7.73,
+      "mean_exposure": 4.971,
+      "containment_rate": 1.0,
+      "invalid_actions": 0
+    },
+    "highest_risk_first": {
+      "mean_return": -66.32,
+      "std_return": 31.88,
+      "mean_response_time_h": 1.764,
+      "mean_damage": 25.36,
+      "mean_cost": 14.26,
+      "mean_exposure": 6.46,
+      "containment_rate": 1.0,
+      "invalid_actions": 0
+    },
+    "dqn": {
+      "mean_return": -43.92,
+      "std_return": 18.54,
+      "mean_response_time_h": 1.137,
+      "mean_damage": 18.67,
+      "mean_cost": 7.89,
+      "mean_exposure": 4.864,
+      "containment_rate": 1.0,
+      "invalid_actions": 0
+    },
+    "ppo": {
+      "mean_return": -43.56,
+      "std_return": 18.76,
+      "mean_response_time_h": 1.131,
+      "mean_damage": 18.34,
+      "mean_cost": 7.82,
+      "mean_exposure": 4.92,
+      "containment_rate": 1.0,
+      "invalid_actions": 0
+    }
+  },
+  "ranking": [
+    "nearest_team_first",
+    "ppo",
+    "dqn",
+    "highest_risk_first",
+    "fifo",
+    "random"
+  ],
+  "evaluated_at": "2026-12-02T13:46:54Z",
+  "note": "Same seeded scenarios for every policy. Simulated environment, not field data."
+}

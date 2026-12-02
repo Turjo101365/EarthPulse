@@ -542,3 +542,56 @@ html.no-motion .ov-reveal .ov-wrap > *, html.no-motion .ov-zone-bar span { opaci
     .ov-globe-scan { font-size: 0.6rem; }
     .ov-globe-legend { font-size: 0.64rem; }
 }
+
+
+/* ==========================================================================
+   Typography: Fraunces display serif for headings, Inter for UI and data,
+   Bengali fallbacks so Bangla text gets matching faces (Noto Serif Bengali
+   for headings, Hind Siliguri for body).
+   ========================================================================== */
+:root {
+    --font-display: 'Fraunces', 'Noto Serif Bengali', Georgia, 'Times New Roman', serif;
+    --font-ui: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+body { font-family: var(--font-ui); font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+
+.ov-h1, .ov-h2, .ov-footer-cta h2, .orbit-page .sph-title h2, .orbit-page .intel-h,
+.top-nav .brand-title h1, .ov-stat-v, .ov-sdg-n, .ov-step-n {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+}
+.ov-h1 { font-weight: 600; letter-spacing: -0.022em; line-height: 1.02; font-size: clamp(2.6rem, 5.4vw, 4.4rem); font-variation-settings: "SOFT" 30, "WONK" 0; }
+.ov-h1 em { font-style: italic; font-weight: 600; padding-right: 0.06em; }
+.ov-h2 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.12; font-size: clamp(1.75rem, 3vw, 2.35rem); }
+.ov-footer-cta h2 { font-weight: 600; letter-spacing: -0.015em; }
+.orbit-page .sph-title h2 { font-weight: 600; letter-spacing: -0.01em; font-size: 1.9rem; }
+.orbit-page .intel-h { font-weight: 600; letter-spacing: -0.01em; font-size: 1.45rem; }
+.orbit-page .intel-h small { font-family: var(--font-ui); font-weight: 500; }
+.top-nav .brand-title h1 { font-weight: 700; letter-spacing: -0.005em; font-size: 1.22rem; }
+.ov-stat-v { font-weight: 600; letter-spacing: -0.02em; font-size: 2.6rem; }
+.ov-stat-v small { font-family: var(--font-ui); }
+.ov-sdg-n { font-weight: 600; font-size: 2.2rem; }
+.ov-step-n { font-weight: 600; font-size: 1.35rem; font-style: italic; }
+
+/* Body and UI text */
+.ov-lead { font-size: 1.08rem; line-height: 1.65; letter-spacing: -0.005em; }
+.ov-p, .ov-steps p, .ov-limits p, .ov-sources td { letter-spacing: -0.003em; }
+.ov-steps h3, .ov-limits h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -0.01em; }
+.top-nav .mode-btn { font-family: var(--font-ui); font-weight: 500; letter-spacing: -0.005em; }
+.top-nav .mode-btn.active { font-weight: 600; }
+.ov-btn { font-family: var(--font-ui); font-weight: 600; letter-spacing: -0.005em; }
+
+/* Data numerals: Inter with tabular figures */
+.ov-tile-v, .ov-zone-score, .intel-kpi-v, .intel-table td:last-child, .ov-cal-col small {
+    font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11";
+}
+.ov-tile-v { font-weight: 700; letter-spacing: -0.02em; }
+.ov-zone-score { font-weight: 700; letter-spacing: -0.02em; }
+.intel-kpi-v { font-weight: 700; letter-spacing: -0.02em; }
+
+/* Bangla: slightly looser leading and no negative tracking (conjuncts need room) */
+html[lang="bn"] .ov-h1, html[lang="bn"] .ov-h2, html[lang="bn"] .ov-footer-cta h2 { letter-spacing: 0; line-height: 1.28; font-weight: 700; }
+html[lang="bn"] .ov-h1 { font-size: clamp(2.2rem, 4.6vw, 3.7rem); }
+html[lang="bn"] .ov-h1 em { font-style: normal; }
+html[lang="bn"] .ov-lead, html[lang="bn"] .ov-p, html[lang="bn"] .ov-steps p, html[lang="bn"] .ov-limits p { line-height: 1.8; letter-spacing: 0; }

@@ -356,11 +356,34 @@ async def test_langsmith_trace():
     }
 
 @app.get("/api/telemetry/stats")
-async def get_telemetry_stats():
+def get_telemetry_stats():
     """
     Returns real-time operational metrics matching Grafana dashboard panels.
+    Live values come from the cached harmonization run when one exists:
+      active_frp_mw            total harmonized FRP of the last 24 h
+      firms_ingestion_lag_sec  age of the newest satellite acquisition
+      dedup_drop_ratio         share of raw detections merged away by harmonization
     """
-    return metrics_manager.get_summary()
+    stats = dict(metrics_manager.get_summary())
+    try:
+        from datetime import datetime, timezone
+        from .app.analytics.service import intelligence_service
+        cached = [v for k, v in intelligence_service._cache.items() if k[1] == "24h" and v["detections"]]
+        if cached:
+            h = cached[0]
+            evs, dets = h["events"], h["detections"]
+            times = [e["acq_datetime"] for e in evs if e.get("acq_datetime")]
+            if times:
+                newest = datetime.fromisoformat(max(times))
+                stats["firms_ingestion_lag_sec"] = round((datetime.now(timezone.utc) - newest).total_seconds())
+            stats["dedup_drop_ratio"] = round(1 - len(evs) / len(dets), 4) if dets else 0.0
+            stats["active_frp_mw"] = round(sum(e.get("harmonized_frp") or 0 for e in evs), 1)
+            stats["harmonized_events"] = len(evs)
+            stats["raw_detections"] = len(dets)
+            stats["data_source"] = h["source"]
+    except Exception as exc:
+        stats["live_metrics_error"] = str(exc)
+    return stats
 
 # =========================================================================
 # 6. Crisis Response Scenario Endpoint (5-Step Tactical Flow)

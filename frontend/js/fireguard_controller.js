@@ -241,15 +241,22 @@ export class FireGuardController {
      * Executes the full 5-step tactical response scenario:
      * Dry Gale & High-FRP Wildfire Surge along Mountain Ridge
      */
-    async runMountainRidgeScenario() {
+    /**
+     * Runs the crisis scenario. When `preloaded` is given (a CRISIS_SCENARIO_TRIGGERED
+     * WebSocket broadcast), the result is only displayed: calling the API again would
+     * broadcast again and loop forever across every connected browser.
+     */
+    async runMountainRidgeScenario(preloaded = null) {
+        if (this._scenarioRunning) return;
+        this._scenarioRunning = true;
         const btn = document.getElementById('btn-trigger-crisis-scenario');
-        if (btn) {
+        if (btn && !preloaded) {
             btn.classList.add('pulsing');
             btn.innerHTML = `<span class="spinner-inline"></span> Running PPO Rollouts...`;
         }
 
         try {
-            const data = await window.dataService.triggerCrisisScenario();
+            const data = preloaded || await window.dataService.triggerCrisisScenario();
             if (!data) return;
 
             // 1. Camera fly-to Mountain Ridge in 3D with pitch angle to showcase DEM slope
@@ -276,7 +283,9 @@ export class FireGuardController {
         } catch (e) {
             console.error('Error running crisis scenario:', e);
         } finally {
-            if (btn) {
+            this._scenarioRunning = false;
+            this._lastScenarioAt = Date.now();
+            if (btn && !preloaded) {
                 btn.classList.remove('pulsing');
                 btn.innerHTML = `<svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>⚡ Reinforcement RL</span>`;
             }
@@ -456,7 +465,10 @@ export class FireGuardController {
     }
 
     handleRemoteScenario(msg) {
-        this.runMountainRidgeScenario();
+        // Display what another client (or this one) already ran; never re-trigger the API.
+        // Skip our own echo, which arrives while the local run is still in progress.
+        if (this._scenarioRunning || (Date.now() - (this._lastScenarioAt || 0)) < 5000) return;
+        this.runMountainRidgeScenario(msg);
     }
 
     initFirmsMLControls() {

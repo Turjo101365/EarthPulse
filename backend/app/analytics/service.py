@@ -152,9 +152,14 @@ class IntelligenceService:
         by_fam = Counter(d.get("sensor_family") for d in dets)
         by_type = Counter(e["match_type"] for e in evs)
         top = sorted(evs, key=lambda e: -e["harmonized_frp"])[:10]
+        from ..core.hotspot_store import FEED_TOTALS
+        feed = FEED_TOTALS.get(h["window"]) if h["source"].startswith("nasa_firms") else None
+        sampled = bool(feed and feed.get("sampled_to", 0) < feed.get("total", 0))
         return {
             "source": h["source"],
             "window": h["window"],
+            "sampled": sampled,
+            "feed_totals": feed if sampled else None,
             "raw_detections": len(dets),
             "harmonized_events": len(evs),
             "by_sensor_family": dict(by_fam),

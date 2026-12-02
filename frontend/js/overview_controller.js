@@ -263,10 +263,22 @@
             const mt = s.by_match_type || {};
             const total = (fam.MODIS || 0) + (fam.VIIRS || 0);
             const set = (id, v) => this.countUp(id, v);
-            set('ov-modis', fam.MODIS); set('ov-viirs', fam.VIIRS); set('ov-events', s.harmonized_events); set('ov-both', mt['MODIS+VIIRS']);
+            // Low-memory hosts analyse a sample: show the real feed totals on the sensor tiles
+            const feed = s.sampled && s.feed_totals ? s.feed_totals : null;
+            set('ov-modis', feed ? feed.MODIS : fam.MODIS); set('ov-viirs', feed ? feed.VIIRS : fam.VIIRS);
+            set('ov-events', s.harmonized_events); set('ov-both', mt['MODIS+VIIRS']);
+            const fine = document.querySelector('[data-i18n="live.fine"]');
+            if (fine && feed) {
+                const note = this.lang === 'bn'
+                    ? ` এই সার্ভারে মেমরি সীমিত, তাই ${Number(feed.total).toLocaleString()}টি শনাক্তকরণের মধ্যে ${Number(feed.sampled_to).toLocaleString()}টির নমুনা বিশ্লেষণ করা হয় (সব MODIS, VIIRS-এর সমান-দূরত্বের নমুনা)। MODIS ও VIIRS সংখ্যা পুরো ফিডের।`
+                    : ` This server has limited memory, so ${Number(feed.sampled_to).toLocaleString()} of ${Number(feed.total).toLocaleString()} detections are analysed (all MODIS, an even VIIRS sample). MODIS and VIIRS counts are full-feed totals.`;
+                fine.textContent = (this.lang === 'bn' && BN['live.fine'] ? BN['live.fine'] : fine.dataset.i18nEn) + note;
+            }
             const bar = (id, frac) => document.getElementById(id)?.style.setProperty('--w', `${Math.max(2, Math.min(100, frac * 100)).toFixed(1)}%`);
-            bar('ov-modis-bar', total ? (fam.MODIS || 0) / total : 0);
-            bar('ov-viirs-bar', total ? (fam.VIIRS || 0) / total : 0);
+            const mCount = feed ? feed.MODIS : fam.MODIS, vCount = feed ? feed.VIIRS : fam.VIIRS;
+            const allCount = (mCount || 0) + (vCount || 0);
+            bar('ov-modis-bar', allCount ? (mCount || 0) / allCount : 0);
+            bar('ov-viirs-bar', allCount ? (vCount || 0) / allCount : 0);
             bar('ov-both-bar', s.harmonized_events ? (mt['MODIS+VIIRS'] || 0) / ((mt['MODIS+VIIRS'] || 0) + (mt.MODIS_ONLY || 0)) : 0);
             const t = (s.top_events || [])[0];
             document.getElementById('ov-top-event').innerHTML = t

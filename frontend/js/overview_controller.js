@@ -61,10 +61,13 @@
         'f.tag': 'দাবানল সমন্বয় ও সিদ্ধান্ত সহায়তা',
         'f.about': 'NASA MODIS ও VIIRS আগুন শনাক্তকরণ সমন্বয়ের একটি উন্মুক্ত প্রোটোটাইপ। সিমুলেশন ও পূর্বাভাস সিদ্ধান্তে সহায়তা করে; সিদ্ধান্ত নেয় মানুষ।',
         'js.strongest': 'সবচেয়ে শক্তিশালী ঘটনা', 'js.flyto': 'সেখানে যান ↗', 'js.events': 'ঘটনা', 'js.region': 'অঞ্চল',
+        'eb1': 'সমন্বয়', 'eb2': 'লাইভ তৎপরতা', 'eb3': 'কীভাবে কাজ করে', 'eb4': 'সৎ সীমাবদ্ধতা', 'eb5': 'প্রভাব', 'eb6': 'ডেটা',
+        'f.motion': 'অ্যানিমেশন বন্ধ করুন', 'js.motionOn': 'অ্যানিমেশন চালু করুন',
+        'js.globe': '২৪ ঘণ্টায় {n}টি সমন্বিত আগুন · {s}টি দেখানো হচ্ছে · স্যাটেলাইট স্ক্যান চলছে',
         'f.explore': 'ঘুরে দেখুন', 'f.data': 'ডেটা সূত্র', 'f.built': 'নির্মাতা', 'f.top': 'উপরে ফিরুন ↑',
     };
 
-    const EN = { 'js.strongest': 'Strongest event', 'js.flyto': 'Fly to ↗', 'js.events': 'events', 'js.region': 'region' };
+    const EN = { 'js.motionOn': 'Resume animations', 'js.globe': '{n} harmonized fires in 24 h · {s} shown · satellites scanning', 'js.strongest': 'Strongest event', 'js.flyto': 'Fly to ↗', 'js.events': 'events', 'js.region': 'region' };
 
     const store = {
         get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
@@ -82,6 +85,94 @@
             this.bindPrefs();
             this.applyLang(this.lang);
             this.bindPage();
+            this.buildDecor();
+            this.bindMotion();
+            this.bindReveal();
+        }
+
+        // ---------------- Decorative motion ----------------
+        buildDecor() {
+            const rays = document.getElementById('ov-rays');
+            if (rays && !rays.children.length) {
+                const n = 23;
+                rays.innerHTML = Array.from({ length: n }, (_, i) => {
+                    const a = -54 + (108 / (n - 1)) * i;
+                    const h = 70 + ((i * 37) % 30);
+                    const w = 22 + ((i * 29) % 52);
+                    return `<i style="--a:${a.toFixed(1)}deg;--h:${h}%;--w:${w}px;--d:${(-(i * 1.37) % 9).toFixed(2)}s;--c:var(${i % 3 === 1 ? '--o-ray-2' : '--o-ray-1'})"></i>`;
+                }).join('');
+            }
+            const sparks = document.getElementById('ov-sparks');
+            if (sparks && !sparks.children.length) {
+                // golden-ratio spacing keeps sparks evenly spread without randomness
+                sparks.innerHTML = Array.from({ length: 28 }, (_, i) => {
+                    const x = ((i * 61.8) % 100).toFixed(1), y = (55 + ((i * 23.6) % 45)).toFixed(1);
+                    const sz = 2 + (i * 7) % 6, t = 9 + (i * 3) % 9;
+                    return `<i style="left:${x}%;top:${y}%;--s:${sz}px;--t:${t}s;--d:${(-i * 0.83).toFixed(2)}s;--c:var(${i % 2 ? '--o-ray-1' : '--o-ray-2'})"></i>`;
+                }).join('');
+            }
+            const pings = document.getElementById('ov-pings');
+            if (pings && !pings.children.length) {
+                pings.innerHTML = [12, 23, 31, 44, 57, 66, 78, 87].map((x, i) =>
+                    `<i style="left:${x}%;top:${(6 + Math.abs(50 - x) * 0.12).toFixed(1)}%;--d:${(-i * 0.7).toFixed(1)}s;--c:var(${i % 3 === 0 ? '--o-viirs' : '--o-modis'})"></i>`).join('');
+            }
+            const flames = document.getElementById('ov-flames');
+            if (flames && !flames.children.length) {
+                const n = 96, W = 1440, step = W / n;
+                let paths = '';
+                for (let i = 0; i < n; i++) {
+                    const x = i * step + (i % 3) * 4, h = 16 + ((i * 17) % 26), wd = 9 + (i % 5) * 3;
+                    const col = i % 6 === 0 ? 'var(--o-gold)' : (i % 2 ? '#ea580c' : '#f97316');
+                    paths += `<path class="ov-flame" style="--d:${(-(i * 0.37) % 2.4).toFixed(2)}s;--o:${(0.7 + (i % 3) * 0.1).toFixed(2)}" fill="${col}"
+                        d="M${x - wd} 48 C ${x - wd} ${48 - h * 0.45}, ${x - wd * 0.2} ${48 - h * 0.62}, ${x} ${48 - h} C ${x + wd * 0.25} ${48 - h * 0.55}, ${x + wd} ${48 - h * 0.42}, ${x + wd} 48 Z"/>`;
+                }
+                paths += '<rect x="0" y="44" width="1440" height="4" fill="#2a1a12"/>';
+                flames.innerHTML = `<svg viewBox="0 0 1440 48" preserveAspectRatio="none">${paths}</svg>`;
+            }
+        }
+
+        bindMotion() {
+            const btn = document.getElementById('ov-motion-toggle');
+            const apply = (off) => {
+                document.documentElement.classList.toggle('no-motion', off);
+                if (btn) {
+                    btn.setAttribute('aria-pressed', String(off));
+                    btn.textContent = off ? this.t('js.motionOn') : (this.lang === 'bn' ? BN['f.motion'] : btn.dataset.i18nEn);
+                }
+                document.querySelectorAll('svg').forEach(svg => { try { off ? svg.pauseAnimations?.() : svg.unpauseAnimations?.(); } catch (_) {} });
+            };
+            this.motionOff = store.get('ep-motion') === 'off';
+            apply(this.motionOff);
+            btn?.addEventListener('click', () => {
+                this.motionOff = !this.motionOff;
+                store.set('ep-motion', this.motionOff ? 'off' : 'on');
+                apply(this.motionOff);
+            });
+        }
+
+        bindReveal() {
+            const els = document.querySelectorAll('.ov-reveal');
+            if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+            const io = new IntersectionObserver((entries) => entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+            }), { root: this.page, threshold: 0.12 });
+            els.forEach(e => io.observe(e));
+        }
+
+        countUp(id, value) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const target = Number(value || 0);
+            if (document.documentElement.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                el.textContent = target.toLocaleString(); return;
+            }
+            const t0 = performance.now(), dur = 1400;
+            const tick = (t) => {
+                const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+                el.textContent = Math.round(target * e).toLocaleString();
+                if (k < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
         }
 
         // ---------------- Language ----------------
@@ -98,7 +189,7 @@
             });
             document.querySelectorAll('.lang-switch [data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === this.lang)));
             store.set('ep-lang', this.lang);
-            if (this.loaded) { this.renderGap(); if (this.lastSum) this.renderLive(this.lastSum); if (this.lastZones) this.renderZones(this.lastZones); }
+            if (this.loaded) { this.renderGap(); this.renderGlobeNote(); if (this.lastSum) this.renderLive(this.lastSum); if (this.lastZones) this.renderZones(this.lastZones); }
         }
 
         t(key) { return (this.lang === 'bn' && BN[key]) || EN[key] || key; }
@@ -112,6 +203,7 @@
                 root.dataset.theme = next;
                 store.set('ep-theme', next);
                 window.intelligenceController?.restyleCharts?.();
+                if (this.globe) { this.globe.readTheme(); this.globe.draw(); }
             });
         }
 
@@ -155,6 +247,7 @@
                 this.renderGap();
                 this.renderZones(zones);
                 this.loaded = true;
+                this.initGlobe();
                 // 7-day calendar for the mini chart (cached by the background worker)
                 fetch('/api/intel/calendar?window=7d').then(r => r.json()).then(c => this.renderCal(c)).catch(() => {});
             } catch (err) {
@@ -169,7 +262,7 @@
             const fam = s.by_sensor_family || {};
             const mt = s.by_match_type || {};
             const total = (fam.MODIS || 0) + (fam.VIIRS || 0);
-            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Number(v || 0).toLocaleString(); };
+            const set = (id, v) => this.countUp(id, v);
             set('ov-modis', fam.MODIS); set('ov-viirs', fam.VIIRS); set('ov-events', s.harmonized_events); set('ov-both', mt['MODIS+VIIRS']);
             const bar = (id, frac) => document.getElementById(id)?.style.setProperty('--w', `${Math.max(2, Math.min(100, frac * 100)).toFixed(1)}%`);
             bar('ov-modis-bar', total ? (fam.MODIS || 0) / total : 0);
@@ -180,6 +273,26 @@
                 ? `<span>${this.t('js.strongest')} · ${Number(t.harmonized_frp).toLocaleString()} MW · ${esc(this.placeName(t.latitude, t.longitude))}</span>
                    <a href="#" data-fly="${t.latitude},${t.longitude},120000">${this.t('js.flyto')}</a>`
                 : 'No detections loaded yet.';
+        }
+
+        async initGlobe() {
+            const canvas = document.getElementById('ov-globe');
+            if (!canvas || !window.OverviewGlobe || this.globe) return;
+            this.globe = new window.OverviewGlobe(canvas);
+            try {
+                const d = await fetch('/api/intel/points?window=24h&limit=3500').then(r => r.json());
+                this.globe.setPoints(d.points || []);
+                this.globeCount = this.lastSum?.harmonized_events || d.count;
+                this.globeSample = d.count;
+                this.renderGlobeNote();
+            } catch (_) {
+                const n = document.getElementById('ov-globe-note'); if (n) n.textContent = 'Fire layer unavailable';
+            }
+        }
+
+        renderGlobeNote() {
+            const n = document.getElementById('ov-globe-note');
+            if (n && this.globeCount) n.textContent = this.t('js.globe').replace('{n}', Number(this.globeCount).toLocaleString()).replace('{s}', Number(this.globeSample || 0).toLocaleString());
         }
 
         renderGap() {

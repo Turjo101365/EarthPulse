@@ -1248,7 +1248,7 @@ reward = (
                     <p>Real-time telemetry across sensor ingestion, PostGIS spatial latency, XGBoost inference, and RL agent reward metrics.</p>
                     <div style="margin: 12px 0;">
                         <a href="http://localhost:3000/d/fireguard-ops" target="_blank" class="action-button" style="background:rgba(249,115,22,0.25); border:1px solid #f97316; color:#fdba74; text-decoration:none;">
-                            <span>Launch Full Grafana UI (Port 3000) ↗</span>
+                            <span>Open Grafana UI (local Docker stack, port 3000) ↗</span>
                         </a>
                     </div>
                     <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px;">
@@ -1354,15 +1354,15 @@ reward = (
                         <div class="card-title"><span>🎯 PPO Reward Formulation</span></div>
                         <div class="kpi-row">
                             <div class="kpi-box">
-                                <div class="val" style="color:#10b981;">0</div>
+                                <div class="val" style="color:#10b981;">—</div>
                                 <div class="lbl">Episode Reward</div>
                             </div>
                             <div class="kpi-box">
-                                <div class="val" style="color:#38bdf8;">0</div>
+                                <div class="val" style="color:#38bdf8;">—</div>
                                 <div class="lbl">Hectares Saved</div>
                             </div>
                             <div class="kpi-box">
-                                <div class="val" style="color:#f97316;">0%</div>
+                                <div class="val" style="color:#f97316;">—</div>
                                 <div class="lbl">Containment Pct</div>
                             </div>
                         </div>
@@ -1382,6 +1382,27 @@ reward = (
                         </button>
                     </div>
                 </div>
+            </div>
+
+            <!-- Trained agents (FireResponseEnv) -->
+            <div class="intel-section" style="margin-top:8px;">
+                <h3 class="intel-h" style="font-family:var(--font-display);">Trained agents: DQN and PPO vs baselines <small>FireResponseEnv · R = −(αT + βD + γC + δE)</small></h3>
+                <div class="dashboard-row">
+                    <div class="card">
+                        <div class="card-title"><span>Benchmark (mean episode return, higher is better)</span></div>
+                        <div id="sp-rl-benchmark"><p class="intel-empty">Loading benchmark…</p></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span>Simulated response plan on live fires</span></div>
+                        <p style="margin:0 0 10px; color:var(--o-ink-2); font-size:0.85rem;">Builds a scenario from the strongest harmonized NASA FIRMS events in a region, adds NASA POWER wind and humidity, and runs every policy on it.</p>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <select id="sp-rl-region" class="sp-rl-select" aria-label="Region"><option value="">Global</option></select>
+                            <button id="sp-rl-recommend" class="action-button" type="button">Simulate plan</button>
+                        </div>
+                        <div id="sp-rl-plan" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+                <p class="intel-note">The Mountain Ridge scenario above is a scripted demonstration. The benchmark and plans here come from the trained agents in a simplified simulation with simulated population exposure; they are decision support, never operational orders.</p>
             </div>
         </div>
     </div>
@@ -1403,7 +1424,7 @@ reward = (
                 <p>Telemetry stream active on Port 3000 at <code>http://localhost:3000/d/fireguard-ops</code>.</p>
                 <div style="margin: 12px 0;">
                     <a href="http://localhost:3000/d/fireguard-ops" target="_blank" class="action-button" style="background:rgba(249,115,22,0.25); border:1px solid #f97316; color:#fdba74; text-decoration:none;">
-                        <span>Launch Full Grafana UI (Port 3000) ↗</span>
+                        <span>Open Grafana UI (local Docker stack, port 3000) ↗</span>
                     </a>
                 </div>
 
@@ -1431,7 +1452,7 @@ reward = (
                     <div class="kpi-card">
                         <div class="kpi-label">FIRMS Ingestion Lag</div>
                         <div class="kpi-val" id="sp-grafana-lag" style="color:#38bdf8;">134s</div>
-                        <div class="kpi-sub">NASA Feed Sync Latency</div>
+                        <div class="kpi-sub">Age of newest satellite acquisition</div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-label">Deduplication Drop Ratio</div>

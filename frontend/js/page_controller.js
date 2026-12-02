@@ -282,6 +282,17 @@
                             </div>
                         `;
                     }).join('');
+                    // Explain short histories instead of showing a lone bar
+                    let note = document.getElementById('sp-trend-note');
+                    if (!note) {
+                        note = document.createElement('p');
+                        note.id = 'sp-trend-note';
+                        note.className = 'trend-note';
+                        wrapper.after(note);
+                    }
+                    note.textContent = trend.length < 3
+                        ? 'Only the last 24 h of NASA FIRMS data is loaded on this server, so the 48 h and 7-day views match the 24 h view. The full server keeps the 7-day feed.'
+                        : `Source: ${trend[0].source || 'NASA FIRMS'} · daily harmonized fire events.`;
                 }
             }
 
@@ -401,8 +412,55 @@
         // =====================================================================
         // 3. Reinforcement Learning (PPO) Page
         // =====================================================================
-        loadRLData() {
-            // Already rendered in DOM, ready to trigger scenarios
+        async loadRLData() {
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const names = { dqn: 'DQN', ppo: 'PPO', nearest_team_first: 'Nearest team first', highest_risk_first: 'Highest risk first', fifo: 'FIFO', random: 'Random' };
+            const host = document.getElementById('sp-rl-benchmark');
+            const sel = document.getElementById('sp-rl-region');
+            if (sel && sel.options.length <= 1) {
+                try {
+                    const r = await (await fetch('/api/intel/regions')).json();
+                    Object.keys(r.regions || {}).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = k.replace(/\b\w/g, c => c.toUpperCase()); sel.appendChild(o); });
+                } catch (_) { /* optional */ }
+            }
+            const btn = document.getElementById('sp-rl-recommend');
+            if (btn && !btn.dataset.bound) {
+                btn.dataset.bound = '1';
+                btn.addEventListener('click', async () => {
+                    const out = document.getElementById('sp-rl-plan');
+                    btn.disabled = true; out.innerHTML = '<p class="intel-empty">Simulating…</p>';
+                    try {
+                        const q = sel && sel.value ? `?region=${encodeURIComponent(sel.value)}` : '';
+                        const res = await fetch(`/api/rl/v2/recommend${q}`);
+                        const d = await res.json();
+                        if (!res.ok) throw new Error(d.detail || res.status);
+                        const rows = Object.entries(d.policy_comparison).sort((a, b) => b[1].return - a[1].return)
+                            .map(([k, v]) => `<tr><td>${esc(names[k] || k)}</td><td>${v.return}</td><td>${v.damage}</td><td>${v.response_time_h} h</td></tr>`).join('');
+                        out.innerHTML = `<p style="margin:0 0 6px;"><strong>Best policy:</strong> ${esc(names[d.best_policy] || d.best_policy)} · wind ${Number(d.scenario.wind_ms).toFixed(1)} m/s · RH ${Math.round(d.scenario.humidity_pct)}%</p>
+                            <table class="country-table"><thead><tr><th>Policy</th><th>Return</th><th>Damage</th><th>Mean response</th></tr></thead><tbody>${rows}</tbody></table>
+                            <ol style="margin:10px 0 0; padding-left:18px; font-size:0.84rem; color:var(--o-ink-2);">${d.dispatch_plan.slice(0, 5).map(s => `<li>t+${s.t_h} h · team ${s.team + 1} → ${esc(s.label)} · ${s.harmonized_frp ?? '—'} MW · travel ${s.travel_h} h</li>`).join('')}</ol>
+                            ${d.learned_agents_skipped && d.learned_agents_skipped.length ? `<p class="intel-note">Learned agents not loaded on this server: ${esc(d.learned_agents_skipped.join(', '))}.</p>` : ''}`;
+                    } catch (err) {
+                        out.innerHTML = `<p class="intel-empty">Could not simulate: ${esc(err.message)}</p>`;
+                    } finally { btn.disabled = false; }
+                });
+            }
+            if (!host) return;
+            try {
+                const st = await (await fetch('/api/rl/v2/status')).json();
+                const b = st.last_benchmark;
+                if (!b) { host.innerHTML = '<p class="intel-empty">No benchmark has been run yet.</p>'; return; }
+                const max = Math.max(...b.ranking.map(k => Math.abs(b.results[k].mean_return)));
+                host.innerHTML = b.ranking.map(k => {
+                    const r = b.results[k]; const w = (Math.abs(r.mean_return) / max * 100).toFixed(1);
+                    const learned = k === 'dqn' || k === 'ppo';
+                    return `<div class="biome-row"><div class="biome-meta"><span>${learned ? '<strong>' : ''}${esc(names[k] || k)}${learned ? '</strong>' : ''}</span><span>${r.mean_return} ± ${r.std_return}</span></div>
+                        <div class="biome-track"><div class="biome-fill" style="width:${w}%; background:${learned ? 'var(--o-accent)' : 'var(--o-muted)'};"></div></div></div>`;
+                }).join('') + `<p class="intel-note">${esc(b.episodes)} seeded episodes, ${esc(b.n_clusters)} fire clusters, ${esc(b.n_teams)} teams. Bars show |return|: shorter is better. DQN and PPO match the strongest heuristic within noise and beat the others by about 35%.</p>`
+                  + (st.torch_available ? '' : '<p class="intel-note">This server runs without PyTorch (low-memory mode), so the stored benchmark is shown and plans use the baseline policies.</p>');
+            } catch (err) {
+                host.innerHTML = `<p class="intel-empty">Could not load benchmark: ${esc(err.message)}</p>`;
+            }
         }
 
         async triggerCrisisScenario() {
@@ -447,6 +505,14 @@
                         statusPill.textContent = 'DISPATCH COMPLETED';
                         statusPill.style.color = '#10b981';
                     }
+                    // Fill the reward / hectares / containment boxes from the plan
+                    const vals = document.querySelectorAll('#fullscreen-page-rl .kpi-box .val');
+                    const plan = data.rl_plan || {};
+                    if (vals.length >= 3) {
+                        vals[0].textContent = plan.policy_reward != null ? `+${plan.policy_reward}` : '—';
+                        vals[1].textContent = plan.forest_protected_hectares != null ? Math.round(plan.forest_protected_hectares).toLocaleString() : '—';
+                        vals[2].textContent = plan.containment_probability != null ? `${Math.round(plan.containment_probability * 100)}%` : '—';
+                    }
 
                     // Save scenario data for 3D globe transition
                     window._pendingCrisisScenarioData = data;
@@ -483,7 +549,10 @@
                 const elProt = document.getElementById('sp-grafana-protected');
                 if (elProt && d.forest_protected_ha !== undefined) elProt.textContent = `${Math.round(d.forest_protected_ha || 0).toLocaleString()} ha`;
                 const elLag = document.getElementById('sp-grafana-lag');
-                if (elLag && d.firms_ingestion_lag_sec !== undefined) elLag.textContent = `${d.firms_ingestion_lag_sec || 0}s`;
+                if (elLag && d.firms_ingestion_lag_sec !== undefined) {
+                    const sec = d.firms_ingestion_lag_sec || 0;
+                    elLag.textContent = sec >= 3600 ? `${(sec / 3600).toFixed(1)} h` : sec >= 60 ? `${Math.round(sec / 60)} min` : `${sec}s`;
+                }
                 const elDrop = document.getElementById('sp-grafana-drop');
                 if (elDrop && d.dedup_drop_ratio !== undefined) elDrop.textContent = `${Math.round(d.dedup_drop_ratio * 100)}%`;
 

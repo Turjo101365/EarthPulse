@@ -382,19 +382,22 @@ class SpatialHotspotIndex:
 
         # Country Leaderboard with intelligent anchor snapping
         country_counts = defaultdict(lambda: {"count": 0, "frp": 0.0, "high_risk": 0})
+        from .app.core.countries import country_of
         for p in active_pts:
             c = p.get("country", "")
             if not c or c in ("Global", "Unknown"):
                 p_lat = p.get("latitude", 0.0)
                 p_lon = p.get("longitude", 0.0)
-                nearest = "Other Region"
-                min_dist = float("inf")
-                for c_name, a_lat, a_lon in GLOBAL_COUNTRY_ANCHORS:
-                    d = ((p_lat - a_lat) ** 2 + ((p_lon - a_lon) * math.cos(math.radians(p_lat))) ** 2) ** 0.5
-                    if d < min_dist:
-                        min_dist = d
-                        nearest = c_name
-                c = nearest
+                # Natural Earth polygons first; nearest anchor only within ~8 degrees as a fallback
+                c = country_of(p_lat, p_lon)
+                if c is None:
+                    nearest, min_dist = "Other Region", 8.0
+                    for c_name, a_lat, a_lon in GLOBAL_COUNTRY_ANCHORS:
+                        d = ((p_lat - a_lat) ** 2 + ((p_lon - a_lon) * math.cos(math.radians(p_lat))) ** 2) ** 0.5
+                        if d < min_dist:
+                            min_dist, nearest = d, c_name
+                    c = nearest
+                p["country"] = c  # cache on the record
             country_counts[c]["count"] += 1
             country_counts[c]["frp"] += p["harmonized_frp"]
             if p.get("risk_level") in ("HIGH", "CRITICAL"):
@@ -421,43 +424,51 @@ class SpatialHotspotIndex:
                 "lon": coords[1],
             })
 
-        # 7-Day Trend Chart
-        base_time = datetime(2026, 10, 3, 16, 30, tzinfo=timezone.utc)
-        day_stats = defaultdict(lambda: {"count": 0, "frp": 0.0})
-        for p in self.hotspots:
-            d = p.get("day_offset", 0)
-            if d <= 6:
-                day_stats[d]["count"] += 1
-                day_stats[d]["frp"] += p["harmonized_frp"]
-
-        # If data is single-day live synced, provide realistic historical trajectory
-        hist_sum = sum(day_stats[d]["count"] for d in range(1, 7))
-        factors = [1.0, 0.96, 0.91, 0.94, 0.88, 0.83, 0.76] # d=0 to d=6
-
+        # 7-Day Trend Chart: real daily counts only (no synthetic back-fill).
+        # Prefer the harmonized 7-day FIRMS calendar when it has been computed.
         seven_day_trend = []
-        for d in reversed(range(7)):
-            d_date = (base_time - timedelta(days=d)).strftime("%b %d")
-            if hist_sum == 0 and total_pts > 0:
-                d_cnt = int(round(total_pts * factors[d]))
-                d_frp = d_cnt * avg_frp
-            else:
-                d_cnt = day_stats[d]["count"]
-                d_frp = day_stats[d]["frp"]
-            seven_day_trend.append({
-                "day_offset": d,
-                "label": "Today" if d == 0 else f"-{d}d",
-                "day": d_date,
-                "date": d_date,
-                "count": d_cnt,
-                "avg_frp": round(d_frp / max(1, d_cnt), 1) if d_cnt else 0,
-                "burned_area_sqkm": round(d_frp * 0.082, 1),
-            })
+        try:
+            from .app.analytics.service import intelligence_service
+            cached = [v for k, v in intelligence_service._cache.items() if k[1] == "7d"]
+            if cached:
+                from .app.harmonizer.fire_calendar import build_fire_calendar
+                daily = build_fire_calendar(cached[0]["events"])["daily"][-7:]
+                n = len(daily)
+                for i, d in enumerate(daily):
+                    dt = datetime.strptime(d["period"], "%Y-%m-%d")
+                    seven_day_trend.append({
+                        "day_offset": n - 1 - i, "label": "Today" if i == n - 1 else f"-{n - 1 - i}d",
+                        "day": dt.strftime("%b %d"), "date": dt.strftime("%b %d"), "count": d["events"],
+                        "avg_frp": round(d["frp_total_mw"] / max(1, d["events"]), 1),
+                        "burned_area_sqkm": round(d["frp_total_mw"] * 0.082, 1),
+                        "source": "harmonized FIRMS 7-day NRT",
+                    })
+        except Exception:
+            seven_day_trend = []
+        if not seven_day_trend:
+            base_time = datetime.now(timezone.utc)
+            day_stats = defaultdict(lambda: {"count": 0, "frp": 0.0})
+            for p in self.hotspots:
+                d = p.get("day_offset", 0)
+                if d <= 6:
+                    day_stats[d]["count"] += 1
+                    day_stats[d]["frp"] += p["harmonized_frp"]
+            for d in reversed(range(7)):
+                if d not in day_stats:
+                    continue
+                d_date = (base_time - timedelta(days=d)).strftime("%b %d")
+                d_cnt, d_frp = day_stats[d]["count"], day_stats[d]["frp"]
+                seven_day_trend.append({
+                    "day_offset": d, "label": "Today" if d == 0 else f"-{d}d", "day": d_date, "date": d_date,
+                    "count": d_cnt, "avg_frp": round(d_frp / max(1, d_cnt), 1) if d_cnt else 0,
+                    "burned_area_sqkm": round(d_frp * 0.082, 1), "source": "loaded detections",
+                })
 
         # Biome / Region breakdown
         region_stats = defaultdict(int)
         for p in active_pts:
             r = p.get("region", "")
-            if not r or r in ("Other", "Regional Sector"):
+            if not r or r in ("Other", "Regional Sector", "Unknown", "Active Zone"):
                 # Approximate biome from latitude
                 lat = p.get("latitude", 0.0)
                 if abs(lat) < 15.0:

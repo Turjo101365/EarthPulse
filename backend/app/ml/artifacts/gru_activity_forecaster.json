@@ -1,0 +1,30 @@
+{
+  "status": "TRAINED",
+  "task": "next 24h event count per H3-res2 region from previous 48h",
+  "split": "chronological (test = windows ending in the final 24h)",
+  "record_start": "2026-11-25T00:00:00+00:00",
+  "hours_of_history": 179,
+  "regions": 869,
+  "n_train": 24332,
+  "n_test": 6952,
+  "baselines": {
+    "persistence": {
+      "mae": 25.822,
+      "rmse": 71.854,
+      "mape_pct": 134.98
+    },
+    "ridge_lags": {
+      "mae": 31.437,
+      "rmse": 97.561,
+      "mape_pct": 115.2
+    }
+  },
+  "gru": {
+    "mae": 24.833,
+    "rmse": 69.925,
+    "mape_pct": 116.22
+  },
+  "train_seconds": 24.92,
+  "epochs": 12,
+  "trained_at": "2026-12-02T13:37:01Z"
+}

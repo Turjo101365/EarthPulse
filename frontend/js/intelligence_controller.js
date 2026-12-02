@@ -194,7 +194,9 @@
                 this.renderKpis(summary);
                 this.renderCalendar(cal);
                 this.renderSensors(sensors);
-                this.setStatus(`Source: ${summary.source} · ${fmt(summary.raw_detections)} detections → ${fmt(summary.harmonized_events)} harmonized events · ${summary.region}`, 'ok');
+                const sampleNote = summary.sampled && summary.feed_totals
+                    ? ` · analysed sample of ${fmt(summary.feed_totals.total)} feed detections (low-memory host: all MODIS, even VIIRS sample)` : '';
+                this.setStatus(`Source: ${summary.source} · ${fmt(summary.raw_detections)} detections → ${fmt(summary.harmonized_events)} harmonized events · ${summary.region}${sampleNote}`, 'ok');
                 this.loaded = true;
                 // Secondary panels load independently so one slow model does not block the page
                 this.loadRisk(); this.loadAnomalies(); this.loadForecast(); this.loadModels();

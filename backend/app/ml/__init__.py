@@ -7,7 +7,12 @@ from .spatial_split import spatial_block_split
 from .model import FirePropagationModel, fire_ml_model
 from .predict import FireSpreadPredictor, fire_spread_predictor
 from .train_firms import train_firms_xgboost
-from .train_mps_torch import train_firms_mps
+
+
+def train_firms_mps(*args, **kwargs):
+    """Lazy wrapper: PyTorch is only imported when this trainer is actually used."""
+    from .train_mps_torch import train_firms_mps as _impl
+    return _impl(*args, **kwargs)
 
 __all__ = [
     "spatial_block_split",

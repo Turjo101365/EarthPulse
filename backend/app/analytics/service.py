@@ -8,6 +8,7 @@ all call this service so they report the same numbers.
 from __future__ import annotations
 
 import math
+import os
 import threading
 import time
 from collections import Counter, defaultdict
@@ -95,8 +96,12 @@ class IntelligenceService:
         self._cache: Dict[Tuple, Dict[str, Any]] = {}
 
     # ------------------------------------------------------------------ #
-    def harmonize(self, window: str = "24h", download: bool = False, time_window_min: float = 120.0,
+    def harmonize(self, window: str = "24h", download: Optional[bool] = None, time_window_min: float = 120.0,
                   refresh: bool = False, prefer: str = "auto") -> Dict[str, Any]:
+        if download is None:
+            # Agents and reports call without arguments: fetch FIRMS if the cache is
+            # missing or stale (downloads only happen when files are > 3 h old).
+            download = os.getenv("FIRMS_AUTO_DOWNLOAD", "true").lower() in ("1", "true", "yes")
         dets, source = get_working_detections(prefer=prefer, window=window, download=download)
         key = (source, window, len(dets), time_window_min)
         with self._lock:

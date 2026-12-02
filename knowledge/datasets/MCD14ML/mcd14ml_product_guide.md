@@ -33,4 +33,4 @@ MCD14ML is the standard global monthly active fire vector product generated from
 - `daynight` (string): Overpass condition: 'D' = Day, 'N' = Night.
 
 ## Harmonization Role in EarthPulse
-EarthPulse ingests MCD14ML records, projects them onto H3 Resolution 8 cells, and pairs them with VIIRS passes within a ±30 minute coincidence window to calculate cross-sensor calibrated FRP.
+EarthPulse ingests MCD14ML records, projects them onto H3 Resolution 8 cells, and pairs them with VIIRS passes within a ±30 minute coincidence window to calculate cross-sensor calibrated FRP. This describes the original 5-node pipeline (/api/harmonizer). The footprint-aware matcher used by Fire Intel, the calendar and PulseAI links VIIRS pixels to the MODIS footprint that contains them within a 120-minute window, because Aqua's drifted orbit now crosses about 1.5 to 2 hours after the VIIRS satellites.

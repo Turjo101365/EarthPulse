@@ -19,7 +19,7 @@ A direct summation of raw MODIS and VIIRS hotspot counts produces an artificial 
 EarthPulse resolves this through an automated 5-Node pipeline:
 - **Node 1 (node_ingest_and_validate)**: Filters cloud edge reflectance, water false positives, and invalid coordinates.
 - **Node 2 (node_spatial_h3_matching)**: Quantizes detections onto H3 Resolution 8/9 cells.
-- **Node 3 (node_temporal_window_match)**: Employs KDTree spatial-temporal matching with a ±30-minute coincidence window.
+- **Node 3 (node_temporal_window_match)**: Employs KDTree spatial-temporal matching with a ±30-minute coincidence window. (Original pipeline. The newer footprint-aware matcher uses a 120-minute window; see "EarthPulse Footprint-Aware MODIS-VIIRS Matcher".)
 - **Node 4 (node_duplicate_clustering_and_frp)**: Merges multi-satellite overlaps using DBSCAN (1000m) and calculates calibrated Fire Radiative Power:
   FRP_harmonized = 0.65 * FRP_VIIRS + 0.35 * FRP_MODIS
   This weighting normalizes the sharper Point Spread Function (PSF) of VIIRS with the broad spatial integration of MODIS.

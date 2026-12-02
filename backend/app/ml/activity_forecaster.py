@@ -20,6 +20,8 @@ longer history (FIRMS archive downloads) is loaded, not as an operational foreca
 
 from __future__ import annotations
 
+import os
+
 import json
 import math
 import time
@@ -37,6 +39,8 @@ except ImportError:  # pragma: no cover
     HAS_H3 = False
 
 try:
+    if os.getenv("EARTHPULSE_LITE", "").lower() in ("1", "true", "yes"):
+        raise ImportError("PyTorch disabled in EARTHPULSE_LITE mode")
     import torch
     import torch.nn as nn
     HAS_TORCH = True

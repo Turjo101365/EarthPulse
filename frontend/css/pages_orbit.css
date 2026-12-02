@@ -149,3 +149,4 @@ html.no-motion .orbit-page .trend-bar, html.no-motion .orbit-page .biome-fill, h
     .orbit-page .sph-title h2 { font-size: 1.55rem; line-height: 1.2; }
     .orbit-page .card-title { font-size: 1.02rem; }
 }
+.orbit-page #sp-daytime-pct, .orbit-page #sp-nighttime-pct { white-space: nowrap; flex-shrink: 0; margin-left: 12px; }

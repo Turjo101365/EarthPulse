@@ -20,13 +20,15 @@ class MLHarmonizer:
             "MODIS_AQUA":  {"frp_scale": 1.02, "spatial_res_m": 1000, "base_confidence_weight": 0.88},
             "VIIRS_SNPP":  {"frp_scale": 0.89, "spatial_res_m": 375,  "base_confidence_weight": 0.95},
             "VIIRS_NOAA20": {"frp_scale": 0.87, "spatial_res_m": 375,  "base_confidence_weight": 0.96},
+            "VIIRS_NOAA21": {"frp_scale": 0.87, "spatial_res_m": 375,  "base_confidence_weight": 0.96},
         }
 
     def harmonize_detection(self, raw: Dict[str, Any]) -> Dict[str, Any]:
         """
         Harmonizes a single raw satellite detection into a standardized hotspot record.
         """
-        sensor = raw.get("sensor", "VIIRS_SNPP")
+        # FIRMS loader records carry the platform in "satellite" (e.g. MODIS_AQUA, VIIRS_NOAA20)
+        sensor = raw.get("sensor") or raw.get("satellite") or "VIIRS_SNPP"
         calib = self.sensor_calibration.get(sensor, {"frp_scale": 0.90, "spatial_res_m": 500, "base_confidence_weight": 0.90})
 
         raw_frp = float(raw.get("frp", 10.0))
@@ -61,7 +63,7 @@ class MLHarmonizer:
             "latitude": round(raw.get("latitude", 0.0), 5),
             "longitude": round(raw.get("longitude", 0.0), 5),
             "sensor": sensor,
-            "sensor_family": "MODIS" if "MODIS" in sensor else "VIIRS",
+            "sensor_family": raw.get("sensor_family") if raw.get("sensor_family") in ("MODIS", "VIIRS") else ("MODIS" if "MODIS" in sensor else "VIIRS"),
             "resolution_m": calib["spatial_res_m"],
             "raw_frp": raw_frp,
             "harmonized_frp": harmonized_frp,

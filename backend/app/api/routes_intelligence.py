@@ -338,7 +338,27 @@ def start_background_workers():
         return
     _worker_started = True
 
+    def autoload_globe():
+        """Fills the 3D globe / Earth Impact index with real FIRMS NRT detections if no dataset was loaded."""
+        if os.getenv("FIRMS_AUTOLOAD_GLOBE", "true").lower() not in ("1", "true", "yes"):
+            return
+        from ...data_generator import get_all_hotspots
+        from ...spatial_index import spatial_index
+        if get_all_hotspots():
+            return
+        from ..harmonizer.firms_loader import load_all_firms_data
+        from ...ml_harmonization import harmonizer
+        per_sensor = int(os.getenv("FIRMS_GLOBE_SAMPLES_PER_SENSOR", "5000"))
+        raw, stats = load_all_firms_data(download_if_missing=True, max_samples_per_sensor=per_sensor)
+        if raw:
+            spatial_index.load_hotspots([harmonizer.harmonize_detection(r) for r in raw])
+            print(f"[firms-worker] Globe loaded with {len(raw)} live FIRMS detections: {stats}")
+
     def loop():
+        try:
+            autoload_globe()
+        except Exception as exc:
+            print(f"[firms-worker] globe autoload failed: {exc}")
         while True:
             try:
                 intel.harmonize(window="24h", download=True, refresh=True)

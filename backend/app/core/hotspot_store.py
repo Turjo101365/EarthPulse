@@ -19,6 +19,7 @@ is returned and callers report "no data".
 from __future__ import annotations
 
 import csv
+import os
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -227,8 +228,27 @@ def load_firms_cache(
                 if rec:
                     rec["id"] = f"{path.stem}-{i:07d}"
                     records.append(rec)
+    records = _apply_cap(records)
     _FIRMS_MEMO[memo_key] = (newest, records)
     return records
+
+
+def _apply_cap(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Low-memory deployments (FIRMS_MAX_DETECTIONS > 0): keep every MODIS pixel and an
+    evenly spaced VIIRS sample, before the records are cached, so the full feed is
+    never held in memory.
+    """
+    cap = int(os.getenv("FIRMS_MAX_DETECTIONS", "0") or 0)
+    if not cap or len(records) <= cap:
+        return records
+    modis = [r for r in records if r["sensor_family"] == "MODIS"]
+    viirs = [r for r in records if r["sensor_family"] != "MODIS"]
+    room = max(0, cap - len(modis))
+    if room == 0:
+        return modis[:cap]
+    step = max(1, len(viirs) // room)
+    return modis + viirs[::step][:room]
 
 
 def get_working_detections(

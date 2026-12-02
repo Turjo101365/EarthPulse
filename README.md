@@ -91,6 +91,19 @@ Tests run offline on synthetic fixtures:
 python -m pytest backend/tests -q
 ```
 
+### Low-memory deployment (Render free plan)
+
+The full platform needs ~2 GB RAM (7-day harmonization). On a 512 MB host set:
+
+| Variable | Value | Effect |
+|:---|:---|:---|
+| `EARTHPULSE_LITE` | `1` | PyTorch is never imported (RL runs the baseline policies, the forecast uses persistence); 7-day requests are served from the 24 h feed |
+| `FIRMS_MAX_DETECTIONS` | `15000` | Keeps every MODIS pixel plus an even VIIRS sample, applied before caching |
+| `FIRMS_GLOBE_SAMPLES_PER_SENSOR` | `1500` | Detections loaded onto the 3D globe |
+| `MALLOC_ARENA_MAX` | `2` | Stops glibc from holding freed memory |
+
+Measured peak RSS with these settings: ~465 MB, including a FIRMS refresh and multi-agent chats.
+
 ### New API endpoints
 
 | Method | Route | Purpose |

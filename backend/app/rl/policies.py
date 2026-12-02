@@ -14,6 +14,8 @@ Learned agents (PyTorch):
 
 from __future__ import annotations
 
+import os
+
 import json
 import time
 from pathlib import Path
@@ -24,6 +26,8 @@ import numpy as np
 from .response_env import FireResponseEnv
 
 try:
+    if os.getenv("EARTHPULSE_LITE", "").lower() in ("1", "true", "yes"):
+        raise ImportError("PyTorch disabled in EARTHPULSE_LITE mode")
     import torch
     import torch.nn as nn
     import torch.nn.functional as F

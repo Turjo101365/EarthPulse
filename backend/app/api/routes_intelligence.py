@@ -64,6 +64,8 @@ def _region(region: Optional[str]):
 def _kw(window: str) -> Dict[str, Any]:
     if window not in ("24h", "7d"):
         raise HTTPException(400, "window must be 24h or 7d")
+    if window == "7d" and os.getenv("EARTHPULSE_LITE", "").lower() in ("1", "true", "yes"):
+        window = "24h"  # the 7-day feed needs ~2 GB RAM; lite deployments serve 24 h only
     return {"window": window, "download": os.getenv("FIRMS_AUTO_DOWNLOAD", "true").lower() in ("1", "true", "yes")}
 
 
@@ -363,7 +365,8 @@ def start_background_workers():
             try:
                 intel.harmonize(window="24h", download=True, refresh=True)
                 # 7-day history feeds the GRU forecaster and the multi-day calendar
-                intel.harmonize(window="7d", download=True, refresh=True)
+                if os.getenv("EARTHPULSE_LITE", "").lower() not in ("1", "true", "yes"):
+                    intel.harmonize(window="7d", download=True, refresh=True)
                 print("[firms-worker] FIRMS 24h + 7d feeds refreshed and harmonized.")
             except Exception as exc:
                 print(f"[firms-worker] refresh failed: {exc}")

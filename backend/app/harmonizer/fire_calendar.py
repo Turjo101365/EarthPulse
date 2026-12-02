@@ -16,13 +16,26 @@ MATCH_TYPES = ("MODIS+VIIRS", "MODIS_ONLY", "VIIRS_ONLY", "OTHER")
 
 
 def in_bbox(ev: Dict[str, Any], bbox: Optional[Dict[str, float]]) -> bool:
+    """
+    Rectangle test; when the region also names a country ("country" key), points
+    inside the rectangle must additionally fall inside that country's border.
+    """
     if not bbox:
         return True
     lat, lon = ev["latitude"], ev["longitude"]
     n, s, e, w = bbox.get("north", 90), bbox.get("south", -90), bbox.get("east", 180), bbox.get("west", -180)
     if not (s <= lat <= n):
         return False
-    return (w <= lon <= e) if w <= e else (lon >= w or lon <= e)
+    if not ((w <= lon <= e) if w <= e else (lon >= w or lon <= e)):
+        return False
+    country = bbox.get("country")
+    if country:
+        from ..core.countries import country_of
+        found = country_of(lat, lon)
+        if found is None:
+            return False
+        return found == country
+    return True
 
 
 def build_fire_calendar(events: List[Dict[str, Any]], bbox: Optional[Dict[str, float]] = None) -> Dict[str, Any]:

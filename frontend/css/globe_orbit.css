@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Orbit theme for the 3D globe / FIRMS 2D HUD and the PulseAI chat.
+   Panels float over satellite imagery, so they stay dark glass in both
+   themes, but use the warm Orbit palette (charcoal, ember, gold), the shared
+   fonts and radii. Sky blue is kept only where it encodes VIIRS data.
+   ========================================================================== */
+
+:root {
+    /* legacy tokens used by styles.css, re-pointed to the warm palette */
+    --bg-surface: rgba(26, 20, 16, 0.86);
+    --bg-surface-elevated: rgba(34, 27, 21, 0.95);
+    --bg-card: rgba(255, 238, 214, 0.04);
+    --bg-card-hover: rgba(255, 238, 214, 0.075);
+    --border-subtle: rgba(255, 228, 196, 0.10);
+    --border-medium: rgba(255, 228, 196, 0.17);
+    --border-active: rgba(251, 146, 60, 0.6);
+    --border-focus: #fb923c;
+    --text-primary: #f6efe6;
+    --text-secondary: #cfc3b5;
+    --text-muted: #9a8e81;
+    --text-faint: #7a6f63;
+    --hud-accent: #fb923c;
+    --hud-accent-2: #e9b04a;
+    --hud-accent-soft: rgba(251, 146, 60, 0.14);
+    --hud-accent-line: rgba(251, 146, 60, 0.35);
+}
+
+/* ---- Floating HUD panels ---- */
+.glass-panel:not(.top-nav) {
+    background: linear-gradient(180deg, rgba(34, 26, 20, 0.90), rgba(22, 17, 13, 0.88));
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 210, 0.05);
+    backdrop-filter: blur(16px) saturate(1.1);
+    -webkit-backdrop-filter: blur(16px) saturate(1.1);
+    border-radius: 16px;
+}
+#left-panel h2, #left-panel h3, #right-panel h2, #right-panel h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+#left-panel h2 { font-size: 1.35rem; }
+#right-panel .panel-header h3, #right-panel h3 { padding-left: 34px; }      /* no longer hidden under the collapse button */
+
+.panel-toggle-btn { background: rgba(255, 236, 210, 0.06); border: 1px solid var(--border-medium); color: var(--text-secondary); border-radius: 8px; }
+.panel-toggle-btn:hover { background: var(--hud-accent-soft); color: var(--hud-accent); border-color: var(--hud-accent-line); }
+.drawer-reopen-tab { background: rgba(26, 20, 16, 0.92); border-color: var(--border-medium); color: var(--text-secondary); }
+
+/* metric tiles keep their data colours; only the frames change */
+#left-panel [class*="card"], #left-panel [class*="tile"], #left-panel [class*="pill"] { border-color: var(--border-subtle); }
+
+/* ---- UI accents that were cyan ---- */
+.lod-tag, .brand-badge { background: var(--hud-accent-soft); border-color: var(--hud-accent-line); color: #fdba74; }
+.lod-explainer-card { background: rgba(251, 146, 60, 0.05); border-color: rgba(251, 146, 60, 0.22); }
+.lod-explainer-card, .lod-explainer-card * { --accent-telemetry: #fdba74; }
+.nav-search-box:focus-within { box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.25); border-color: var(--hud-accent-line); }
+.jump-fly-btn, .cr-fly-btn {
+    background: var(--hud-accent-soft); border: 1px solid var(--hud-accent-line); color: #fdba74; border-radius: 8px;
+}
+.jump-fly-btn:hover, .cr-fly-btn:hover { background: var(--hud-accent); color: #1d1814; border-color: var(--hud-accent); }
+.fly-btn.active, .basemap-btn.active { background: var(--hud-accent-soft); border-color: var(--hud-accent-line); color: #fed7aa; }
+.copilot-nav-btn { border-color: var(--hud-accent-line); background: var(--hud-accent-soft); color: #fdba74; }
+.copilot-nav-btn:hover { border-color: var(--hud-accent); background: rgba(251, 146, 60, 0.24); box-shadow: 0 0 12px rgba(251, 146, 60, 0.3); }
+#right-panel select, #left-panel select, .nav-search-box { background: rgba(255, 236, 210, 0.05); border-color: var(--border-medium); color: var(--text-primary); }
+#right-panel select:focus { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
+
+/* timeline */
+.firms-timeline-bar { background: linear-gradient(180deg, rgba(34, 26, 20, 0.92), rgba(22, 17, 13, 0.9)); border: 1px solid var(--border-subtle); border-radius: 999px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+.firms-timeline-bar .timeline-label { font-family: var(--font-mono); color: var(--text-secondary); }
+
+/* ---- PulseAI launcher ---- */
+.ai-copilot-launcher {
+    background: linear-gradient(135deg, #2a1a12, #3a2015);
+    border: 1px solid var(--hud-accent-line);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(251, 146, 60, 0.25);
+}
+.ai-copilot-launcher:hover { border-color: var(--hud-accent); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 26px rgba(251, 146, 60, 0.45); }
+.launcher-pulse-ring { border-color: var(--hud-accent); }
+.launcher-icon, .launcher-text .lt-sub { color: var(--hud-accent-2); }
+.launcher-text .lt-main { font-family: var(--font-ui); }
+
+/* ---- PulseAI chat panel ---- */
+.pulse-ai-panel {
+    background: linear-gradient(180deg, rgba(30, 23, 18, 0.97), rgba(20, 16, 12, 0.97));
+    border: 1px solid var(--hud-accent-line);
+    border-radius: 18px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.7), 0 0 30px rgba(251, 146, 60, 0.14);
+}
+.chat-header { border-bottom-color: var(--border-subtle); }
+.chat-header-brand h3, .chat-header-brand strong { font-family: var(--font-display); font-weight: 600; }
+.chat-engine-pill { color: #fdba74; background: var(--hud-accent-soft); border-color: var(--hud-accent-line); }
+.chat-prompt-chip:hover { color: #fdba74; border-color: var(--hud-accent); background: var(--hud-accent-soft); }
+.chat-messages-container::-webkit-scrollbar-thumb { background: rgba(251, 146, 60, 0.3); }
+.chat-msg.user .msg-avatar { background: rgba(251, 146, 60, 0.18); border-color: var(--hud-accent-line); }
+.chat-msg.user .msg-content { background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%); color: #fff7ee; }
+.chat-msg.assistant .msg-content { background: rgba(255, 236, 210, 0.045); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+.chat-msg.assistant .msg-content strong { color: #fed7aa; }
+.chat-msg.assistant .msg-content em { color: var(--text-secondary); }
+.chat-code-block { background: #120e0b; border-color: var(--border-subtle); color: #fdba74; }
+.chat-inline-code { background: var(--hud-accent-soft); border-color: var(--hud-accent-line); color: #fdba74; }
+.chat-sources-block { border-color: var(--border-subtle); background: rgba(255, 236, 210, 0.03); }
+.sources-header, .chat-web-source-link { color: var(--hud-accent-2); }
+.typing-dots { border-color: var(--border-subtle); }
+.typing-dots span { background: var(--hud-accent); }
+.chat-footer { border-top-color: var(--border-subtle); }
+.chat-input-row { border-color: var(--border-medium); background: rgba(255, 236, 210, 0.04); }
+.chat-input-row:focus-within { border-color: var(--hud-accent); box-shadow: 0 0 12px rgba(251, 146, 60, 0.25); }
+.chat-voice-btn:hover { background: var(--hud-accent-soft); color: var(--hud-accent); }
+.chat-send-btn { background: var(--hud-accent); color: #1d1814; }
+.chat-send-btn:hover { background: #fdba74; }
+.chat-settings-card { border-color: var(--hud-accent-line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 24px rgba(251, 146, 60, 0.18); background: #1c1612; }
+.settings-header { border-bottom-color: var(--border-subtle); }
+.settings-input { background: #120e0b; }
+.settings-input:focus { border-color: var(--hud-accent); }
+.msg-action-badge { background: var(--hud-accent-soft); border: 1px solid var(--hud-accent-line); color: #fed7aa; border-radius: 8px; }
+.msg-action-badge:hover { background: var(--hud-accent); color: #1d1814; }
+
+/* ---- Light theme: same warm glass, slightly lifted so it sits on paper UI ---- */
+:root[data-theme="light"] .glass-panel:not(.top-nav),
+:root[data-theme="light"] .pulse-ai-panel,
+:root[data-theme="light"] .firms-timeline-bar {
+    box-shadow: 0 18px 40px rgba(42, 26, 18, 0.35);
+}

@@ -502,23 +502,41 @@ class ChatMessagePayload(BaseModel):
     model: Optional[str] = None
 
 @app.post("/api/chat")
-async def chat_with_copilot(payload: ChatMessagePayload):
+def chat_with_copilot(payload: ChatMessagePayload):
     """
-    Primary AI Copilot conversational endpoint.
-    Performs RAG knowledge retrieval from PostgreSQL + pgvector,
-    grounds on real-time spatial telemetry & ML predictions,
-    preserves session conversation history, and returns structured sources.
+    Primary PulseAI endpoint. A smart router sends each question to the engine
+    that answers it best:
+      - copilot: greetings, web search, science/documentation questions (RAG)
+      - navigate: "fly to <region>" with a one-line live summary
+      - agent: live-data questions (counts, regions, risk, comparisons, anomalies,
+        forecasts, response plans) via the LangGraph multi-agent workflow
+    Runs in FastAPI's threadpool because the engines are CPU-bound.
     """
     if not payload.message or not payload.message.strip():
         raise HTTPException(status_code=400, detail="User message cannot be empty.")
 
+    from .app.chat.smart_router import decide, navigate_response
+    from .app.chat.copilot_service import detect_language_mode
     ctx = payload.context or payload.viewport
-    response = copilot_service.query(
-        message=payload.message,
-        conversation_id=payload.conversationId,
-        context=ctx,
-        model_override=payload.model
-    )
+    decision = decide(payload.message, ctx)
+    language = detect_language_mode(payload.message)
+
+    if decision["route"] == "navigate":
+        response = navigate_response(payload.message, decision["region"], decision["bbox"], language)
+    elif decision["route"] == "agent":
+        from .app.agents import agent_runtime
+        response = agent_runtime.run(payload.message, context=ctx, model=payload.model, language=language)
+    else:
+        response = copilot_service.query(
+            message=payload.message,
+            conversation_id=payload.conversationId,
+            context=ctx,
+            model_override=payload.model
+        )
+    response.setdefault("metadata", {})
+    if isinstance(response["metadata"], dict):
+        response["metadata"]["route"] = decision["route"]
+        response["metadata"].setdefault("intent", decision["intent"])
     # Ensure backward compatibility for frontend checks
     response["reply"] = response["answer"]
     return response

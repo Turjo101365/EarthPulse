@@ -51,6 +51,7 @@ export class FIRMSController {
         this.btnPlay = document.getElementById('timeline-play-btn');
         this.timelineSlider = document.getElementById('timeline-slider');
         this.timelineDateLabel = document.getElementById('timeline-date-label');
+        if (this.timelineDateLabel) setTimeout(() => this.updateTimelineLabel(this.timeRange || '24h'), 0);
         this.timeRangeButtons = document.querySelectorAll('.tr-btn');
 
         // Analytics Drawer Elements
@@ -410,12 +411,14 @@ export class FIRMSController {
      */
     updateTimelineLabel(range, dayOffset = 0) {
         if (!this.timelineDateLabel) return;
+        const fmt = (d) => this.getFormattedDate(d).replace(/, \d{4}$/, '');
+        const year = new Date().getUTCFullYear();
         if (range === '24h' || range === 'live') {
-            this.timelineDateLabel.textContent = 'PAST 24 HOURS (OCT 03, 2026)';
+            this.timelineDateLabel.textContent = `PAST 24 HOURS (${fmt(0)}, ${year})`;
         } else if (range === '48h') {
-            this.timelineDateLabel.textContent = 'PAST 48 HOURS (OCT 02 - 03, 2026)';
+            this.timelineDateLabel.textContent = `PAST 48 HOURS (${fmt(1)} - ${fmt(0)}, ${year})`;
         } else if (range === '7d') {
-            this.timelineDateLabel.textContent = '7 DAYS ARCHIVE (SEP 27 - OCT 03, 2026)';
+            this.timelineDateLabel.textContent = `7 DAYS ARCHIVE (${fmt(6)} - ${fmt(0)}, ${year})`;
         } else if (range.startsWith('day_')) {
             const d = dayOffset !== undefined ? dayOffset : parseInt(range.split('_')[1], 10);
             const dateStr = this.getFormattedDate(d);
@@ -424,7 +427,7 @@ export class FIRMSController {
     }
 
     getFormattedDate(dayOffset) {
-        const base = new Date(2026, 9, 3); // Oct 3, 2026
+        const base = new Date(); // today (UTC date of the browser clock)
         base.setDate(base.getDate() - dayOffset);
         return base.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
     }

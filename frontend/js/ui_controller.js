@@ -575,7 +575,7 @@ class UIController {
         this.elModalSensor.textContent = hotspot.sensor ? `${hotspot.sensor.replace('_', ' ')} (${hotspot.resolution_m || 375}m)` : 'Multi-sensor Fusion';
         this.elModalBrightness.textContent = hotspot.brightness_k ? `${hotspot.brightness_k.toFixed(1)} K` : '340.5 K';
         this.elModalCoords.textContent = `${hotspot.latitude.toFixed(4)}° N, ${hotspot.longitude.toFixed(4)}° E`;
-        this.elModalTime.textContent = hotspot.timestamp || '2026-10-03 Recent Pass';
+        this.elModalTime.textContent = hotspot.timestamp || hotspot.acq_date || 'Recent pass';
         this.elModalLand.textContent = hotspot.land_cover || 'Vegetation / Forest Shrubland';
 
         this.elModal.classList.remove('hidden');

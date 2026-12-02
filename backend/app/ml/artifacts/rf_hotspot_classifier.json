@@ -1,0 +1,86 @@
+{
+  "status": "TRAINED",
+  "model": "RandomForestClassifier",
+  "labels": "weak (FIRMS confidence + multi-day persistence)",
+  "split": "spatial 2-degree block hold-out (25%)",
+  "record_days": 8,
+  "persistence_threshold_days": 6,
+  "trained_at": "2026-12-02T13:51:32Z",
+  "train_seconds": 2.44,
+  "n_train": 42881,
+  "n_test": 17119,
+  "class_counts": {
+    "vegetation_fire": 50734,
+    "possible_false_detection": 6009,
+    "other_thermal_anomaly": 3257
+  },
+  "macro_f1": 0.6728,
+  "pr_auc": {
+    "vegetation_fire": 0.9835,
+    "possible_false_detection": 0.8347,
+    "other_thermal_anomaly": 0.3415
+  },
+  "per_class": {
+    "vegetation_fire": {
+      "precision": 0.9341,
+      "recall": 0.9642,
+      "f1-score": 0.9489
+    },
+    "possible_false_detection": {
+      "precision": 0.7876,
+      "recall": 0.8577,
+      "f1-score": 0.8212
+    },
+    "other_thermal_anomaly": {
+      "precision": 0.5331,
+      "recall": 0.1618,
+      "f1-score": 0.2483
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "temp_diff_k",
+      "importance": 0.2771
+    },
+    {
+      "feature": "background_k",
+      "importance": 0.1405
+    },
+    {
+      "feature": "abs_lat",
+      "importance": 0.1171
+    },
+    {
+      "feature": "local_solar_hour_cos",
+      "importance": 0.1083
+    },
+    {
+      "feature": "brightness_k",
+      "importance": 0.1013
+    },
+    {
+      "feature": "local_solar_hour_sin",
+      "importance": 0.0676
+    },
+    {
+      "feature": "log_frp",
+      "importance": 0.0562
+    },
+    {
+      "feature": "pixel_area_km2",
+      "importance": 0.0557
+    },
+    {
+      "feature": "neighbors_same_day_5km",
+      "importance": 0.0448
+    },
+    {
+      "feature": "is_night",
+      "importance": 0.0158
+    },
+    {
+      "feature": "is_viirs",
+      "importance": 0.0156
+    }
+  ]
+}

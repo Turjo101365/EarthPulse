@@ -92,6 +92,12 @@ def _transform_record(raw: Dict[str, Any], index: int) -> Optional[Dict[str, Any
     # Sensor / Satellite
     sensor = str(_find_field(norm, ["sensor", "satellite", "instrument", "source"], "CUSTOM_DATASET")).strip().upper()
     sensor_family = "MODIS" if "MODIS" in sensor else ("VIIRS" if "VIIRS" in sensor else "CUSTOM")
+    if sensor_family == "CUSTOM":
+        # Raw FIRMS CSVs carry satellite codes (T, A, N, N20, N21) instead of instrument names.
+        from .app.core.hotspot_store import infer_sensor
+        fam, _platform = infer_sensor(norm)
+        if fam in ("MODIS", "VIIRS"):
+            sensor_family = fam
 
     # Timestamp
     date_str = str(_find_field(norm, ["acq_date", "date", "detection_date"], "")).strip()

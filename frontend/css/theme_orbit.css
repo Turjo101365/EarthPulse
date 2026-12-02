@@ -595,3 +595,25 @@ html[lang="bn"] .ov-h1, html[lang="bn"] .ov-h2, html[lang="bn"] .ov-footer-cta h
 html[lang="bn"] .ov-h1 { font-size: clamp(2.2rem, 4.6vw, 3.7rem); }
 html[lang="bn"] .ov-h1 em { font-style: normal; }
 html[lang="bn"] .ov-lead, html[lang="bn"] .ov-p, html[lang="bn"] .ov-steps p, html[lang="bn"] .ov-limits p { line-height: 1.8; letter-spacing: 0; }
+
+
+/* ==========================================================================
+   Light-mode readability: every text colour >= 4.5:1 on paper, card and tint
+   backgrounds (WCAG AA). Dark mode is unchanged and is the default theme.
+   ========================================================================== */
+:root[data-theme="light"] {
+    --o-ink: #17120e;
+    --o-ink-2: #3a332d;
+    --o-muted: #5f564e;
+    --o-line: #d8ccbd;
+    --o-viirs: #0369a1;
+    --o-accent: #b23a0a;
+    --o-good: #166534;
+    --o-warn: #92400e;
+    --o-shadow: 0 1px 2px rgba(42, 26, 18, 0.08), 0 10px 28px rgba(42, 26, 18, 0.08);
+}
+:root[data-theme="light"] .ov-h1 em { background: linear-gradient(100deg, #b23a0a, #9a4a0b 75%); -webkit-background-clip: text; background-clip: text; }
+:root[data-theme="light"] .ov-lead { background: rgba(255, 255, 255, 0.86); box-shadow: 0 1px 2px rgba(42, 26, 18, 0.06); }
+:root[data-theme="light"] .ov-rays i { opacity: 0.18; }
+:root[data-theme="light"] .ov-live-card { background: #fff; }
+:root[data-theme="light"] .intel-tag { color: #0369a1; background: rgba(3, 105, 161, 0.10); }

@@ -16,8 +16,8 @@
     <link rel="stylesheet" href="/static/css/theme_orbit.css">
     <link rel="stylesheet" href="/static/css/pages_orbit.css">
     <script>
-    // Apply saved theme before first paint (light by default, like a printed report)
-    (function () { try { var t = localStorage.getItem('ep-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+    // Apply the saved theme before first paint; dark is the default
+    (function () { var t = null; try { t = localStorage.getItem('ep-theme'); } catch (e) {} document.documentElement.dataset.theme = (t === 'light' || t === 'dark') ? t : 'dark'; })();
     </script>
     <script>
     window.onerror = function(msg, url, line, col, error) {

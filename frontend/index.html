@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EarthPulse 3D | Planetary Satellite Fire & Biosphere Telemetry</title>
-    <link rel="icon" type="image/jpeg" href="/static/assets/logos/logo_concept_06_squircle_app_icon.jpg">
+    <link rel="icon" type="image/svg+xml" href="/static/assets/logos/earthpulse_mark.svg">
     <!-- CesiumJS CSS -->
     <link href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
     <!-- Google Fonts -->
@@ -44,7 +44,22 @@
     <!-- Top Telemetry Header -->
     <header class="top-nav glass-panel">
         <div class="brand">
-            <img src="/static/assets/logos/logo_concept_06_squircle_app_icon.jpg" alt="EarthPulse Logo" class="brand-logo-img">
+            <svg class="ep-logo" viewBox="0 0 64 64" role="img" aria-label="EarthPulse logo">
+                <defs>
+                    <radialGradient id="epG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb35c"/><stop offset=".55" stop-color="#d9480f"/><stop offset="1" stop-color="#5b1a07"/></radialGradient>
+                    <linearGradient id="epF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#fff4d6"/></linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="15" class="ep-logo-bg"/>
+                <g transform="translate(32 33)">
+                    <g transform="rotate(-24)"><ellipse rx="25" ry="8.5" fill="none" stroke="#fb923c" stroke-width="1.6" opacity=".9"/>
+                        <circle r="2.4" fill="#fde68a" class="ep-sat"><animateMotion dur="6s" repeatCount="indefinite" path="M-25 0a25 8.5 0 1 0 50 0a25 8.5 0 1 0-50 0"/></circle></g>
+                    <circle r="13" fill="url(#epG)"/>
+                    <path d="M-13 0a13 4.6 0 0 0 26 0M-9.2-9.2a13 13 0 0 1 0 18.4M0-13v26" fill="none" stroke="#fff1e0" stroke-width=".9" opacity=".35"/>
+                    <path class="ep-flame" d="M0 6.5c-3.6 0-5.6-2.6-5.6-5.4 0-3.2 2.6-4.6 3.4-8.4 1.6 1.8 1.4 3.4 1.2 4.6 1.2-1 2.2-2.8 2.4-4.8 2.6 2.4 4.2 5.2 4.2 8.6 0 2.8-2 5.4-5.6 5.4z" fill="url(#epF)"/>
+                    <g transform="rotate(32)"><ellipse rx="25" ry="8.5" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 2.2" opacity=".95"/>
+                        <circle r="2.4" fill="#bae6fd" class="ep-sat"><animateMotion dur="9s" begin="-3s" repeatCount="indefinite" path="M25 0a25 8.5 0 1 0-50 0a25 8.5 0 1 0 50 0"/></circle></g>
+                </g>
+            </svg>
             <div class="brand-title">
                 <div class="brand-name-row">
                     <h1>EarthPulse <span>3D</span></h1>
@@ -714,6 +729,19 @@
 
         <section class="ov-hero">
             <div class="ov-hero-glow" aria-hidden="true"></div>
+            <div class="ov-sky" aria-hidden="true">
+                <div class="ov-rays" id="ov-rays"></div>
+                <svg class="ov-orbits" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice">
+                    <path id="ovOrbitA" d="M-120 520 C 260 180, 1080 80, 1560 300" fill="none"/>
+                    <path id="ovOrbitB" d="M-120 300 C 380 40, 1040 260, 1560 600" fill="none"/>
+                    <g class="ov-sat ov-sat-a"><path class="ov-swath" d="M0 0 L-18 110 L18 110 Z"/><rect x="-6" y="-6" width="12" height="12" rx="2"/><rect x="-22" y="-3" width="13" height="6"/><rect x="9" y="-3" width="13" height="6"/>
+                        <animateMotion dur="26s" repeatCount="indefinite" rotate="0"><mpath href="#ovOrbitA"/></animateMotion></g>
+                    <g class="ov-sat ov-sat-b"><path class="ov-swath" d="M0 0 L-9 100 L9 100 Z"/><rect x="-5" y="-5" width="10" height="10" rx="2"/><rect x="-19" y="-2.5" width="11" height="5"/><rect x="8" y="-2.5" width="11" height="5"/>
+                        <animateMotion dur="19s" begin="-7s" repeatCount="indefinite" rotate="0"><mpath href="#ovOrbitB"/></animateMotion></g>
+                </svg>
+                <div class="ov-planet"><div class="ov-planet-glow"></div><div class="ov-pings" id="ov-pings"></div></div>
+                <div class="ov-sparks" id="ov-sparks"></div>
+            </div>
             <div class="ov-wrap ov-hero-grid">
                 <div class="ov-hero-copy">
                     <span class="ov-badge" data-i18n="hero.badge">NASA SPACE APPS 2026 · MODIS × VIIRS</span>
@@ -730,6 +758,11 @@
                         <span data-i18n="live.title">LIVE · NASA FIRMS NRT</span>
                         <span id="ov-live-window">LAST 24 H</span>
                     </header>
+                    <div class="ov-globe-wrap">
+                        <canvas id="ov-globe" aria-label="Rotating globe showing today's harmonized fire detections" role="img"></canvas>
+                        <div class="ov-globe-legend"><span><i style="--c:var(--o-both)"></i>MODIS + VIIRS</span><span><i style="--c:var(--o-modis)"></i>MODIS only</span><span><i style="--c:var(--o-viirs)"></i>VIIRS only</span></div>
+                        <div class="ov-globe-scan"><span class="ov-live-pulse"></span><span id="ov-globe-note">Loading fires…</span></div>
+                    </div>
                     <div class="ov-live-tiles">
                         <div class="ov-tile">
                             <div class="ov-tile-k"><i class="ov-dot" style="--c:var(--o-modis)"></i>MODIS</div>
@@ -768,9 +801,9 @@
             </div></div>
         </div>
 
-        <section class="ov-section">
+        <section class="ov-reveal ov-section">
             <div class="ov-wrap ov-split">
-                <h2 class="ov-h2" data-i18n="s1.h">Two sensors see the same fire differently.</h2>
+                <div class="ov-heading"><span class="ov-eyebrow"><b>01</b> <span data-i18n="eb1">Harmonization</span></span><h2 class="ov-h2" data-i18n="s1.h">Two sensors see the same fire differently.</h2></div>
                 <div>
                     <p class="ov-p" id="ov-s1-text" data-i18n="s1.p">A MODIS pixel is about 1 km wide; a VIIRS pixel is 375 m. One MODIS fire pixel usually holds several VIIRS pixels, and the satellites pass at different times. Matching by position alone double-counts fires.</p>
                     <div class="ov-stats">
@@ -783,10 +816,10 @@
             </div>
         </section>
 
-        <section class="ov-section ov-band-tint">
+        <section class="ov-reveal ov-section ov-band-tint">
             <div class="ov-wrap ov-split">
                 <div>
-                    <h2 class="ov-h2" data-i18n="s2.h">Where fire activity is highest now.</h2>
+                    <div class="ov-heading"><span class="ov-eyebrow"><b>02</b> <span data-i18n="eb2">Live activity</span></span><h2 class="ov-h2" data-i18n="s2.h">Where fire activity is highest now.</h2></div>
                     <p class="ov-sub" data-i18n="s2.sub">Ranked by detections and fire radiative power.</p>
                 </div>
                 <div>
@@ -796,10 +829,10 @@
             </div>
         </section>
 
-        <section class="ov-section" id="ov-steps">
+        <section class="ov-reveal ov-section" id="ov-steps">
             <div class="ov-wrap ov-split">
                 <div>
-                    <h2 class="ov-h2" data-i18n="s3.h">Five steps, from pixel to plan.</h2>
+                    <div class="ov-heading"><span class="ov-eyebrow"><b>03</b> <span data-i18n="eb3">How it works</span></span><h2 class="ov-h2" data-i18n="s3.h">Five steps, from pixel to plan.</h2></div>
                     <p class="ov-sub" data-i18n="s3.sub">Each step feeds the next.</p>
                 </div>
                 <ol class="ov-steps">
@@ -812,9 +845,9 @@
             </div>
         </section>
 
-        <section class="ov-section ov-band-cream">
+        <section class="ov-reveal ov-section ov-band-cream">
             <div class="ov-wrap ov-split">
-                <h2 class="ov-h2" data-i18n="s4.h">What it can’t do.</h2>
+                <div class="ov-heading"><span class="ov-eyebrow"><b>04</b> <span data-i18n="eb4">Honest limits</span></span><h2 class="ov-h2" data-i18n="s4.h">What it can’t do.</h2></div>
                 <div>
                     <p class="ov-warn"><span aria-hidden="true">⚠</span> <span data-i18n="s4.lead">Results here are monitoring signals and what-ifs, never official warnings or orders.</span></p>
                     <div class="ov-limits">
@@ -827,10 +860,10 @@
             </div>
         </section>
 
-        <section class="ov-section">
+        <section class="ov-reveal ov-section">
             <div class="ov-wrap ov-split">
                 <div>
-                    <h2 class="ov-h2" data-i18n="s5.h">Goals it aims to support.</h2>
+                    <div class="ov-heading"><span class="ov-eyebrow"><b>05</b> <span data-i18n="eb5">Impact</span></span><h2 class="ov-h2" data-i18n="s5.h">Goals it aims to support.</h2></div>
                     <p class="ov-sub" data-i18n="s5.sub">UN Sustainable Development Goals</p>
                 </div>
                 <div class="ov-sdgs">
@@ -842,9 +875,9 @@
             </div>
         </section>
 
-        <section class="ov-section ov-band-tint">
+        <section class="ov-reveal ov-section ov-band-tint">
             <div class="ov-wrap ov-split">
-                <h2 class="ov-h2" data-i18n="s6.h">Sources.</h2>
+                <div class="ov-heading"><span class="ov-eyebrow"><b>06</b> <span data-i18n="eb6">Data</span></span><h2 class="ov-h2" data-i18n="s6.h">Sources.</h2></div>
                 <table class="ov-sources">
                     <tr><td><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a></td><td data-i18n="src1">MODIS and VIIRS active fires, 24 h and 7 day NRT feeds. Used everywhere.</td></tr>
                     <tr><td><a href="https://modis-fire.umd.edu/" target="_blank" rel="noopener">MODIS C6.1</a></td><td data-i18n="src2">Terra and Aqua, 1 km. Long baseline used as the FRP reference.</td></tr>
@@ -857,6 +890,7 @@
         </section>
 
         <footer class="ov-footer">
+            <div class="ov-flames" id="ov-flames" aria-hidden="true"></div>
             <div class="ov-wrap">
                 <div class="ov-footer-cta">
                     <h2 data-i18n="f.h">Watch the planet’s fires from orbit.</h2>
@@ -867,7 +901,22 @@
                 </div>
                 <div class="ov-footer-grid">
                     <div>
-                        <div class="ov-footer-brand"><img src="/static/assets/logos/logo_concept_06_squircle_app_icon.jpg" alt="" width="36" height="36"><div><strong>EarthPulse</strong><span data-i18n="f.tag">Wildfire harmonization &amp; decision support</span></div></div>
+                        <div class="ov-footer-brand"><svg class="ep-logo" viewBox="0 0 64 64" role="img" aria-label="EarthPulse logo">
+                <defs>
+                    <radialGradient id="epG2" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb35c"/><stop offset=".55" stop-color="#d9480f"/><stop offset="1" stop-color="#5b1a07"/></radialGradient>
+                    <linearGradient id="epF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#fff4d6"/></linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="15" class="ep-logo-bg"/>
+                <g transform="translate(32 33)">
+                    <g transform="rotate(-24)"><ellipse rx="25" ry="8.5" fill="none" stroke="#fb923c" stroke-width="1.6" opacity=".9"/>
+                        <circle r="2.4" fill="#fde68a" class="ep-sat"><animateMotion dur="6s" repeatCount="indefinite" path="M-25 0a25 8.5 0 1 0 50 0a25 8.5 0 1 0-50 0"/></circle></g>
+                    <circle r="13" fill="url(#epG2)"/>
+                    <path d="M-13 0a13 4.6 0 0 0 26 0M-9.2-9.2a13 13 0 0 1 0 18.4M0-13v26" fill="none" stroke="#fff1e0" stroke-width=".9" opacity=".35"/>
+                    <path class="ep-flame" d="M0 6.5c-3.6 0-5.6-2.6-5.6-5.4 0-3.2 2.6-4.6 3.4-8.4 1.6 1.8 1.4 3.4 1.2 4.6 1.2-1 2.2-2.8 2.4-4.8 2.6 2.4 4.2 5.2 4.2 8.6 0 2.8-2 5.4-5.6 5.4z" fill="url(#epF2)"/>
+                    <g transform="rotate(32)"><ellipse rx="25" ry="8.5" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 2.2" opacity=".95"/>
+                        <circle r="2.4" fill="#bae6fd" class="ep-sat"><animateMotion dur="9s" begin="-3s" repeatCount="indefinite" path="M25 0a25 8.5 0 1 0-50 0a25 8.5 0 1 0 50 0"/></circle></g>
+                </g>
+            </svg><div><strong>EarthPulse</strong><span data-i18n="f.tag">Wildfire harmonization &amp; decision support</span></div></div>
                         <p data-i18n="f.about">An open prototype that harmonizes NASA MODIS and VIIRS fire detections. Simulations and forecasts are decision support; people decide.</p>
                     </div>
                     <div><h4 data-i18n="f.explore">Explore</h4><a href="#overview">Overview</a><a href="#globe">3D Globe</a><a href="#intelligence">Fire Intel</a><a href="#impact">Earth Impact</a><a href="#rl">RL Dispatch</a><a href="/docs" target="_blank" rel="noopener">API docs</a></div>
@@ -876,7 +925,7 @@
                 </div>
                 <div class="ov-footer-bottom">
                     <span>© 2026 Tanmoy Chowdhury Turjo</span>
-                    <span class="ov-footer-links"><a href="https://github.com/Turjo101365/EarthPulse" target="_blank" rel="noopener">Source code</a><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a><a href="#overview" data-scroll-top data-i18n="f.top">Back to top ↑</a></span>
+                    <span class="ov-footer-links"><a href="https://github.com/Turjo101365/EarthPulse" target="_blank" rel="noopener">Source code</a><a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a><button type="button" class="ov-motion-toggle" id="ov-motion-toggle" aria-pressed="false" data-i18n="f.motion">Stop animations</button><a href="#overview" data-scroll-top data-i18n="f.top">Back to top ↑</a></span>
                 </div>
             </div>
         </footer>
@@ -1588,6 +1637,10 @@ fireguard_query_latency_ms 0.0</pre>
 
     <!-- Immediate Tactical Header Actions & Subsystem SPA Page Router -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.0/dist/d3-geo.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+    <script src="/static/js/ov_globe.js"></script>
     <script src="/static/js/intelligence_controller.js"></script>
     <script src="/static/js/overview_controller.js"></script>
     <script src="/static/js/header_actions.js"></script>

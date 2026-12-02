@@ -422,7 +422,10 @@ export class ChatController {
         // Avatar
         const avatarEl = document.createElement('div');
         avatarEl.className = 'msg-avatar';
-        avatarEl.innerHTML = role === 'user' ? '👤' : '🛰️';
+        // Initials for the user, the EarthPulse flame mark for the assistant
+        avatarEl.innerHTML = role === 'user'
+            ? '<span aria-hidden="true">You</span>'
+            : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d9480f"/><path d="M12 18c-2.6 0-4-1.9-4-3.9 0-2.3 1.9-3.3 2.4-6 1.2 1.3 1 2.4.9 3.3.9-.7 1.6-2 1.7-3.4 1.9 1.7 3 3.7 3 6.1 0 2-1.4 3.9-4 3.9z" fill="#ffe2a8"/></svg>';
 
         // Content Bubble
         const bodyEl = document.createElement('div');

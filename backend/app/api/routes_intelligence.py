@@ -301,6 +301,41 @@ def agent_runs(limit: int = Query(20, ge=1, le=50)):
 
 
 # ---------------------------------------------------------------------- #
+# RAG (hybrid retriever)
+# ---------------------------------------------------------------------- #
+@router.get("/api/rag/v2/status")
+def rag_status():
+    from ..rag.hybrid import hybrid_retriever
+    return hybrid_retriever.build()
+
+
+@router.get("/api/rag/v2/search")
+def rag_search_v2(q: str = Query(..., min_length=2), top_k: int = Query(5, ge=1, le=20)):
+    from ..rag.hybrid import hybrid_retriever
+    return {"query": q, "hits": hybrid_retriever.search(q, top_k=top_k)}
+
+
+@router.get("/api/rag/v2/answer")
+def rag_answer(q: str = Query(..., min_length=2)):
+    from ..rag.hybrid import hybrid_retriever
+    res = hybrid_retriever.answer(q)
+    return {"query": q, "answer": res.get("answer"), "citations": res.get("citations"),
+            "confidence": res.get("confidence"), "refused": res.get("answer") is None}
+
+
+@router.get("/api/rag/v2/eval")
+def rag_eval():
+    from ..rag.evaluation import evaluate
+    return evaluate()
+
+
+@router.post("/api/rag/v2/reindex")
+def rag_reindex():
+    from ..rag.hybrid import hybrid_retriever
+    return hybrid_retriever.build(force=True)
+
+
+# ---------------------------------------------------------------------- #
 # Alerts & reports
 # ---------------------------------------------------------------------- #
 @router.get("/api/alerts")

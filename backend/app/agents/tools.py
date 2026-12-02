@@ -109,12 +109,13 @@ def response_plan(north: Optional[float] = None, south: Optional[float] = None,
 
 
 @tool
-def search_nasa_docs(query: str, top_k: int = 4) -> List[Dict[str, Any]]:
-    """Retrieves passages from the NASA MODIS/VIIRS/FIRMS knowledge base (RAG)."""
-    from ..rag.rag_service import rag_service
-    chunks = rag_service.retrieve_relevant_documents(query, top_k=top_k)
-    return [{"title": c.get("title"), "source": c.get("source"), "dataset": c.get("dataset"),
-             "content": (c.get("content") or "")[:900]} for c in chunks]
+def search_nasa_docs(query: str, top_k: int = 4) -> Dict[str, Any]:
+    """Answers from the NASA MODIS/VIIRS/FIRMS and EarthPulse knowledge base (hybrid RAG) with numbered citations."""
+    from ..rag.hybrid import hybrid_retriever
+    res = hybrid_retriever.answer(query, top_k=top_k)
+    return {"answer": res.get("answer"), "citations": res.get("citations", []),
+            "passages": [{"title": h["title"], "section": h.get("section"), "source": h.get("source"),
+                          "content": h["content"][:600]} for h in res.get("hits", [])[:top_k]]}
 
 
 @tool

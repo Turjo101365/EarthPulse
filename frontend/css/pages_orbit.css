@@ -64,10 +64,10 @@
 .orbit-page .country-table td { padding: 9px 8px; border-bottom: 1px solid var(--o-line); color: var(--o-ink-2); font-variant-numeric: tabular-nums; }
 .orbit-page .country-name { color: var(--o-ink) !important; font-weight: 600; }
 
-.orbit-page .biome-row { margin-bottom: 14px; }
+.orbit-page .biome-row { display: block; margin-bottom: 14px; padding: 0; background: none; border: 0; }
 .orbit-page .biome-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 0.84rem; color: var(--o-ink); margin-bottom: 6px; }
 .orbit-page .biome-meta span:last-child { color: var(--o-muted); font-variant-numeric: tabular-nums; }
-.orbit-page .biome-track { height: 8px; border-radius: 999px; background: var(--o-line); overflow: hidden; }
+.orbit-page .biome-track { display: block; width: 100%; height: 8px; border-radius: 999px; background: var(--o-line); overflow: hidden; }
 .orbit-page .biome-fill { height: 100%; border-radius: 999px; transform-origin: left; animation: pg-growx 1s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes pg-growx { from { transform: scaleX(0); } }
 
@@ -150,3 +150,7 @@ html.no-motion .orbit-page .trend-bar, html.no-motion .orbit-page .biome-fill, h
     .orbit-page .card-title { font-size: 1.02rem; }
 }
 .orbit-page #sp-daytime-pct, .orbit-page #sp-nighttime-pct { white-space: nowrap; flex-shrink: 0; margin-left: 12px; }
+.orbit-page .sp-rl-select { background: var(--o-surface-2); color: var(--o-ink); border: 1px solid var(--o-line); border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 0.86rem; min-width: 170px; }
+.orbit-page .sp-rl-select:focus { outline: 2px solid var(--o-accent); outline-offset: 1px; }
+.orbit-page .action-button:disabled { opacity: 0.6; cursor: progress; }
+.orbit-page .trend-note { width: 100%; font-size: 0.78rem; color: var(--o-muted); margin: 8px 0 0; }

@@ -511,7 +511,7 @@ async function initEarthPulseApp() {
                 // NASA FIRMS standard: Solar Yellow for Day, Infrared Crimson for Night
                 color = item.daynight === 'D' ? '#ffd600' : '#ff1744';
             } else if (isCluster) {
-                color = '#00e5ff'; // Electric Cyan for clusters
+                color = '#fbbf24'; // Ember gold for clusters (matches the Orbit theme)
             } else if (item.risk_level === 'CRITICAL') {
                 color = '#ff1744'; // Plasma Flare
             } else if (item.sensor_family === 'MODIS') {

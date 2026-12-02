@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/static/css/intelligence.css">
     <link rel="stylesheet" href="/static/css/theme_orbit.css">
     <link rel="stylesheet" href="/static/css/pages_orbit.css">
+    <link rel="stylesheet" href="/static/css/globe_orbit.css">
     <script>
     // Apply the saved theme before first paint; dark is the default
     (function () { var t = null; try { t = localStorage.getItem('ep-theme'); } catch (e) {} document.documentElement.dataset.theme = (t === 'light' || t === 'dark') ? t : 'dark'; })();
@@ -699,7 +700,7 @@
         </div>
         <div class="timeline-slider-container">
             <div class="timeline-meta-row">
-                <span class="timeline-label" id="timeline-date-label">PAST 24 HOURS (OCT 03, 2026)</span>
+                <span class="timeline-label" id="timeline-date-label">PAST 24 HOURS</span>
                 <span class="timeline-tag">Satellite Archive</span>
             </div>
             <input type="range" id="timeline-slider" min="0" max="6" value="6" step="1" class="timeline-slider">

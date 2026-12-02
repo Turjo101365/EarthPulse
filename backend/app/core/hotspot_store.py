@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import csv
 import os
+import threading
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -180,13 +181,23 @@ def normalize_detection(raw: Dict[str, Any], index: int = 0) -> Optional[Dict[st
     }
 
 
+_DOWNLOAD_LOCK = threading.Lock()
+
+
 def _download(url: str, dest: Path, max_age_hours: float) -> bool:
+    # One download at a time: the refresh worker and API requests share the cache,
+    # and concurrent writers used to clobber each other's temporary file.
+    with _DOWNLOAD_LOCK:
+        return _download_locked(url, dest, max_age_hours)
+
+
+def _download_locked(url: str, dest: Path, max_age_hours: float) -> bool:
     if dest.exists() and dest.stat().st_size > 0 and (time.time() - dest.stat().st_mtime) < max_age_hours * 3600:
         return True
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
         req = urllib.request.Request(url, headers={"User-Agent": "EarthPulse/3.0 (NASA FIRMS client)"})
-        tmp = dest.with_suffix(".part")
+        tmp = dest.with_name(f"{dest.name}.{os.getpid()}.{threading.get_ident()}.part")
         with urllib.request.urlopen(req, timeout=60) as resp, open(tmp, "wb") as out:
             while chunk := resp.read(1 << 16):
                 out.write(chunk)

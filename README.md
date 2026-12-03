@@ -1,3 +1,95 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="EarthPulse 3D: See every fire twice. Count it once." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+<p align="center"><b lang="bn">প্রতিটি আগুন দুবার দেখুন, একবার গুনুন</b><br><sub>"See every fire twice. Count it once."</sub></p>
+
+**Wildfire hotspot intelligence built for the NASA Space Apps Challenge 2026, where it reached the finals.** EarthPulse pulls NASA FIRMS near-real-time fire detections from the MODIS and VIIRS sensors, links observations of the same fire into one event, builds a burning-activity calendar, and layers machine learning, reinforcement-learning response planning and a multi-agent AI copilot on a 3D globe — in English and Bangla.
+
+![NASA Space Apps 2026: Finalist](https://img.shields.io/badge/NASA%20Space%20Apps%202026-Finalist-B91C1C) ![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-1F1214?logo=python) ![FastAPI: backend](https://img.shields.io/badge/FastAPI-backend-1F1214?logo=fastapi) ![CesiumJS: 3D globe](https://img.shields.io/badge/CesiumJS-3D%20globe-1F1214) ![LangGraph: agents](https://img.shields.io/badge/LangGraph-agents-1F1214)
+
+|  |  |
+| --- | --- |
+| **Live app** | <https://earthpulse-ae81.onrender.com> (free hosting: the first visit can take about a minute while it wakes) |
+| **Challenge** | NASA Space Apps Challenge 2026 · *Harmonization of MODIS and VIIRS Hot Spots* |
+| **Repository** | https://github.com/Turjo101365/earthpulse |
+
+<p align="center">
+  <img src="docs/screens/overview.webp" width="1200" alt="EarthPulse overview in dark mode: a globe of harmonized fires and MODIS, VIIRS and fire-event counts">
+</p>
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** MODIS and VIIRS see the same fires at different resolutions, times and footprints, so their hotspot feeds disagree and double-count.
+- **What we built.** A platform that matches the two sensor families into single fire events and shows them on a camera-driven 3D globe.
+- **How we use AI.** ML classifies, forecasts and flags anomalies; RL plans fire-team response; a LangGraph copilot writes evidence-based reports. The harmonized calendar stays the core deliverable.
+- **Where it stands.** Live, finalist at NASA Space Apps 2026. Matcher benchmark F1 0.997; 122,522 detections harmonized into 64,762 events over 24 h.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["NASA FIRMS feeds<br/>MODIS · VIIRS NOAA-20/21 · S-NPP"] --> B["Footprint-aware matcher<br/>±120 min · never drops a pixel"]
+  B --> C["Fire events +<br/>activity calendar"]
+  C --> D["ML layer<br/>RF · GRU · Isolation Forest"]
+  C --> E["RL response<br/>DQN · PPO"]
+  D --> F["LangGraph copilot<br/>reports & alerts"]
+  E --> F
+  C --> G["3D CesiumJS globe<br/>LOD clustering"]
+```
+
+## What's inside
+
+| For | What they get |
+| --- | --- |
+| Analysts | Daily, monthly and hour-of-day fire calendars split by MODIS+VIIRS / MODIS-only / VIIRS-only; MODIS vs VIIRS comparison; printable reports |
+| Responders | Next-24 h activity forecast per region, anomaly alerts, and fire-team dispatch plans from trained DQN / PPO agents |
+| Everyone | 3D globe and 2D GIS views with level-of-detail clustering, Earth Impact page, PulseAI copilot, English / বাংলা and light / dark modes |
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Backend | Python, FastAPI, scikit-learn, PyTorch (GRU), XGBoost, Gymnasium, H3 |
+| AI | LangGraph multi-agent supervisor, LangSmith tracing, OpenAI / Anthropic / NVIDIA (optional) |
+| Frontend | CesiumJS, d3-geo, vanilla JS, MediaPipe hand gestures (WASM) |
+| Ops | Docker Compose, PostgreSQL + pgvector, Prometheus, Grafana |
+
+## Quick start
+
+```bash
+pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements.txt
+python -m uvicorn backend.main:app --port 8050
+```
+
+Open <http://localhost:8050/>. The first request downloads the FIRMS feeds; the agents run without an LLM key (evidence-only reports).
+
+## Limitations
+
+- Measured numbers come from the live feeds on a given date and change as the feeds update.
+- The matcher benchmark uses simulated VIIRS pixels — it validates the algorithm, not real-world sensor agreement.
+- Seven days of history is a short record for the forecaster; gains over persistence are modest.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Tanmoy Chowdhury Turjo | Project author | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+No licence file has been added yet; all rights reserved by the authors until one is.
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 # 🌍 EarthPulse 3D: Camera-Driven Geospatial Wildfire & Biosphere Telemetry
 
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
@@ -482,3 +574,8 @@ EarthPulse was engineered as a high-performance geospatial intelligence system b
 - **Data Providers**: NASA FIRMS (MODIS Terra/Aqua & VIIRS Suomi-NPP/NOAA-20 active fire data).
 - **Engines & Tools**: CesiumJS (Analytical Graphics, Inc.), Google Earth 3D Tiles, MediaPipe (Google DeepMind/Research), OpenStreetMap Photon.
 
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>

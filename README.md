@@ -19,7 +19,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="EarthPulse overview in dark mode: a globe of harmonized fires and MODIS, VIIRS and fire-event counts">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -48,6 +48,16 @@ flowchart LR
 | Analysts | Daily, monthly and hour-of-day fire calendars split by MODIS+VIIRS / MODIS-only / VIIRS-only; MODIS vs VIIRS comparison; printable reports |
 | Responders | Next-24 h activity forecast per region, anomaly alerts, and fire-team dispatch plans from trained DQN / PPO agents |
 | Everyone | 3D globe and 2D GIS views with level-of-detail clustering, Earth Impact page, PulseAI copilot, English / বাংলা and light / dark modes |
+
+## Screenshots
+
+Every page, one picture each. Captured from the live site.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/overview.webp" alt="Overview"><br><sub><b>Overview</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/globe.webp" alt="3D globe"><br><sub><b>3D globe</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/firms-2d.webp" alt="FIRMS 2D map"><br><sub><b>FIRMS 2D map</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/impact.webp" alt="Earth Impact"><br><sub><b>Earth Impact</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/intel.webp" alt="Fire Intel"><br><sub><b>Fire Intel</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/response.webp" alt="Response AI"><br><sub><b>Response AI</b></sub></td></tr>
+</table>
 
 ## Tech stack
 

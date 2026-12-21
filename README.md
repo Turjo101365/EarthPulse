@@ -211,6 +211,16 @@ python -m pytest backend/tests -q                                               
 
 Full stack with PostgreSQL, pgAdmin, Adminer, Prometheus and Grafana: `docker compose up -d --build`.
 
+### Docker Hub image
+
+GitHub Actions (`.github/workflows/docker-publish.yml`) builds the `Dockerfile` on every push and pushes `<dockerhub-user>/earthpulse` to Docker Hub from `main` and from `v*` tags. The one image holds the FastAPI backend and the CesiumJS frontend on port 8050.
+
+```bash
+docker run -p 8050:8050 -e OPENAI_API_KEY=... -e DATABASE_URL=... <dockerhub-user>/earthpulse
+```
+
+Keys are passed at run time; `.env` files are kept out of the image.
+
 ## Deploy
 
 | Part | Service | Notes |

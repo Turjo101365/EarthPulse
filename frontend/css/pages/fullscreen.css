@@ -1,0 +1,77 @@
+/* =========================================================================
+   Fullscreen Subsystem Single Page Application (SPA) Views
+   ========================================================================= */
+.fullscreen-subsystem-page {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #060911;
+    z-index: 500;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 24px 32px 60px;
+    display: none;
+    color: #f1f5f9;
+}
+.fullscreen-subsystem-page.active {
+    display: block;
+    animation: fadeInView 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fadeInView {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.subsystem-page-wrapper {
+    max-width: 1240px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.subsystem-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.sph-title h2 {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+.sph-title p {
+    margin: 6px 0 0;
+    color: #94a3b8;
+    font-size: 0.88rem;
+}
+
+.btn-back-to-globe {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.btn-back-to-globe:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+    transform: translateY(-1px);
+}

@@ -5,8 +5,6 @@ FastAPI Server for FireGuard AI: Harmonization, XGBoost, RL & Cesium 3D Earth
 import os
 import json
 import time
-import urllib.request
-import urllib.parse
 from pathlib import Path
 from typing import Optional
 from fastapi import FastAPI, Query, HTTPException
@@ -38,6 +36,7 @@ from .app.api.routes_telemetry import router as telemetry_router
 from .app.api.routes_scenario import router as scenario_router
 from .app.api.routes_chat import router as chat_router
 from .app.api.routes_dataset import router as dataset_router
+from .app.api.routes_geocode import router as geocode_router
 
 app = FastAPI(
     title="FireGuard AI: NASA Multi-Sensor Wildfire Mission Control",
@@ -214,62 +213,7 @@ async def clear_all_hotspots_endpoint():
 
 app.include_router(dataset_router)
 
-GEOCODE_CACHE = {}
-
-@app.get("/api/geocode")
-async def geocode_query(q: str = Query(..., min_length=2, description="Place or region query")):
-    """
-    Geocodes arbitrary locations worldwide with OpenStreetMap Photon API.
-    """
-    clean_q = q.strip().lower()
-    if clean_q in GEOCODE_CACHE:
-        return {"query": q, "results": GEOCODE_CACHE[clean_q]}
-
-    url = f"https://photon.komoot.io/api/?q={urllib.parse.quote(q)}&limit=6"
-    req = urllib.request.Request(url, headers={"User-Agent": "EarthPulse3D/2.0"})
-    results = []
-    try:
-        with urllib.request.urlopen(req, timeout=3.5) as resp:
-            data = json.loads(resp.read().decode())
-            for feat in data.get("features", []):
-                props = feat.get("properties", {})
-                coords = feat.get("geometry", {}).get("coordinates", [0, 0])
-                name = props.get("name") or props.get("city") or props.get("country")
-                if not name:
-                    continue
-                country = props.get("country", "")
-                state = props.get("state", "")
-                type_ = props.get("type", "place")
-
-                if type_ in ("country",):
-                    alt = 3500000
-                elif type_ in ("state", "administrative"):
-                    alt = 900000
-                elif type_ in ("city", "town"):
-                    alt = 120000
-                else:
-                    alt = 60000
-
-                label = f"{name}"
-                if state and state != name:
-                    label += f", {state}"
-                if country and country != name:
-                    label += f", {country}"
-
-                results.append({
-                    "name": label,
-                    "short_name": name,
-                    "country": country,
-                    "lon": coords[0],
-                    "lat": coords[1],
-                    "alt": alt,
-                    "type": type_
-                })
-        GEOCODE_CACHE[clean_q] = results
-    except Exception as e:
-        return {"query": q, "results": [], "error": str(e)}
-
-    return {"query": q, "results": results}
+app.include_router(geocode_router)
 
 @app.get("/api/hotspots/{hotspot_id}")
 async def get_hotspot_detail(hotspot_id: str):

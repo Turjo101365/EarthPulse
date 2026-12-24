@@ -28,5 +28,10 @@ jobs:
         run: python -m compileall -q backend
       - name: Check frontend JavaScript syntax
         run: for f in frontend/js/*.js; do node --check "$f"; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Frontend tests
+        run: node --test tests/frontend/*.test.mjs
       - name: Run tests
         run: python -m pytest backend/tests -q

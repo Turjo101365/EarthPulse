@@ -105,6 +105,8 @@
 /* Hover Tooltip */
 .nasa-hover-tooltip {
     position: absolute;
+    top: 0;
+    left: 0;
     pointer-events: none;
     background: rgba(15, 23, 42, 0.95);
     border: 1px solid var(--border-medium);
@@ -114,7 +116,7 @@
     z-index: 80;
     font-size: 0.72rem;
     transform: translate(-50%, -120%);
-    width: 220px;
+    width: 260px;
 }
 .nasa-hover-tooltip.hidden { display: none !important; }
 
@@ -123,3 +125,38 @@
     .camera-telemetry { display: none; }
     .firms-timeline-bar { width: 90%; }
 }
+
+.nasa-hover-tooltip .tt-top,
+.nasa-hover-tooltip .tt-coords-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-muted);
+}
+.nasa-hover-tooltip .tt-badge {
+    font-weight: 700;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    padding: 2px 8px;
+}
+.nasa-hover-tooltip .tt-title {
+    margin: 8px 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.nasa-hover-tooltip .tt-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.nasa-hover-tooltip .tt-col { display: flex; flex-direction: column; }
+.nasa-hover-tooltip .tt-lbl { font-size: 0.6rem; color: var(--text-muted); }
+.nasa-hover-tooltip .tt-val { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); }
+.nasa-hover-tooltip .tt-val.highlight { color: var(--hud-accent); }
+.nasa-hover-tooltip .tt-sub { margin: 8px 0 6px; font-size: 0.7rem; color: var(--text-secondary); }
+.nasa-hover-tooltip .tt-sub:empty { display: none; }
+.nasa-hover-tooltip .tt-coords-row { margin-top: 8px; }

@@ -653,7 +653,6 @@ async function initEarthPulseApp() {
     const ttFrp = document.getElementById('tt-frp');
     const ttConf = document.getElementById('tt-conf');
     const ttTemp = document.getElementById('tt-temp');
-    const ttMl = document.getElementById('tt-ml');
     const ttSub = document.getElementById('tt-sub');
     const ttCoords = document.getElementById('tt-coords');
     const ttTime = document.getElementById('tt-time');
@@ -672,7 +671,6 @@ async function initEarthPulseApp() {
             ttFrp.textContent = `${item.avg_frp} MW`;
             ttConf.textContent = 'High Density';
             ttTemp.textContent = 'Aggregated';
-            ttMl.textContent = `${item.modis_count}M / ${item.viirs_count}V`;
             ttSub.textContent = `Divisional Fire Density Node`;
             ttCoords.textContent = `${item.latitude.toFixed(2)}° N, ${item.longitude.toFixed(2)}° E`;
             ttTime.textContent = 'Live Aggregation';
@@ -683,11 +681,10 @@ async function initEarthPulseApp() {
             ttBadge.style.borderColor = ttBadge.style.color;
             ttId.textContent = item.id;
             ttTitle.textContent = item.region || 'Active Satellite Fire';
-            ttFrp.textContent = `${item.harmonized_frp || item.raw_frp} MW`;
-            ttConf.textContent = `${Math.round(item.confidence || 85)}%`;
-            ttTemp.textContent = `${Math.round(item.brightness_k || 330)} K`;
-            ttMl.textContent = `${((item.ml_probability || 0.95) * 100).toFixed(1)}%`;
-            ttSub.textContent = item.land_cover || 'Vegetation / Forest Shrubland';
+            ttFrp.textContent = `${item.harmonized_frp ?? item.raw_frp ?? '—'} MW`;
+            ttConf.textContent = item.confidence ? `${Math.round(item.confidence)}%` : '—';
+            ttTemp.textContent = item.brightness_k ? `${Math.round(item.brightness_k)} K` : '—';
+            ttSub.textContent = item.land_cover || '';
             ttCoords.textContent = `${item.latitude.toFixed(4)}° N, ${item.longitude.toFixed(4)}° E`;
             ttTime.textContent = item.timestamp ? item.timestamp.slice(11, 19) + ' UTC' : 'Recent Pass';
         }

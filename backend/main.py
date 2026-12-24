@@ -3,11 +3,8 @@ FastAPI Server for FireGuard AI: Harmonization, XGBoost, RL & Cesium 3D Earth
 """
 
 import os
-import json
-import time
 from pathlib import Path
-from typing import Optional
-from fastapi import FastAPI, Query, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -21,12 +18,10 @@ except Exception as e:
     print(f"Notice: .env loading skipped ({e})")
 
 from .spatial_index import spatial_index
-from .data_generator import get_all_hotspots, clear_all_hotspots
-from .app.telemetry import metrics_manager
+from .data_generator import get_all_hotspots
 from .db import db_manager
 from .app.api import intelligence_router, start_background_workers
 from .app.core.paths import FRONTEND_DIR
-from .app.core.live import active_websockets
 from .app.api.routes_database import router as database_router
 from .app.api.routes_harmonizer import router as harmonizer_router
 from .app.api.routes_forecast import router as forecast_router
@@ -37,6 +32,7 @@ from .app.api.routes_scenario import router as scenario_router
 from .app.api.routes_chat import router as chat_router
 from .app.api.routes_dataset import router as dataset_router
 from .app.api.routes_geocode import router as geocode_router
+from .app.api.routes_hotspots import router as hotspots_router
 
 app = FastAPI(
     title="FireGuard AI: NASA Multi-Sensor Wildfire Mission Control",
@@ -125,105 +121,11 @@ async def health_check():
         }
     }
 
-@app.get("/api/stats/global")
-async def get_global_stats():
-    """
-    Returns global aggregate stats across the entire Earth.
-    """
-    return {
-        "lod": {
-            "level": 1,
-            "name": "Global Overview",
-            "description": "Earth Whole-Globe Baseline",
-            "altitude_km": 15000.0,
-        },
-        "summary": spatial_index.global_summary,
-    }
-
-@app.get("/api/firms/analytics")
-async def get_firms_analytics(
-    time_range: str = Query("24h", description="Time range: 24h, 48h, 7d, day_0, day_1..day_6")
-):
-    """
-    Returns global environmental analytics modeled after NASA FIRMS:
-    total burned area, carbon emissions (CO2 & CH4), global energy release,
-    top country leaderboard, and 7-day trend.
-    """
-    return spatial_index.get_firms_analytics(time_range=time_range)
-
-@app.get("/api/hotspots")
-async def get_visible_hotspots(
-    north: float = Query(90.0, ge=-90.0, le=90.0, description="Northern latitude boundary"),
-    south: float = Query(-90.0, ge=-90.0, le=90.0, description="Southern latitude boundary"),
-    east: float = Query(180.0, ge=-180.0, le=180.0, description="Eastern longitude boundary"),
-    west: float = Query(-180.0, ge=-180.0, le=180.0, description="Western longitude boundary"),
-    altitude: float = Query(10000000.0, ge=100.0, description="Camera altitude above ground in meters"),
-    sensor: str = Query("ALL", description="Sensor filter: ALL, MODIS, or VIIRS"),
-    min_frp: float = Query(0.0, ge=0.0, description="Minimum Fire Radiative Power (MW)"),
-    time_range: str = Query("24h", description="Time range: 24h, 48h, 7d, day_0..day_6"),
-    daynight: str = Query("ALL", description="Satellite pass: ALL, D (day), N (night)"),
-    date: Optional[str] = Query(None, description="Detection date ISO string"),
-):
-    """
-    Primary camera-driven endpoint.
-    Called whenever Cesium camera moves or zooms.
-    Filters by visible bounding box and returns appropriate LOD items and dynamic summary stats.
-    """
-    t0 = time.time()
-    result = spatial_index.query(
-        north=north,
-        south=south,
-        east=east,
-        west=west,
-        altitude=altitude,
-        sensor_filter=sensor.upper(),
-        min_frp=min_frp,
-        time_range=time_range,
-        daynight=daynight.upper(),
-    )
-    query_latency_ms = (time.time() - t0) * 1000.0
-    metrics_manager.record_query(query_latency_ms)
-    return result
-
-@app.post("/api/hotspots/clear")
-async def clear_all_hotspots_endpoint():
-    """
-    Clears all active fire hotspots from the in-memory spatial index and active store.
-    """
-    clear_all_hotspots()
-    spatial_index.load_hotspots([])
-    metrics_manager.update_frp(0.0)
-
-    payload = {
-        "type": "HOTSPOTS_CLEARED",
-        "message": "All fire hotspot data cleared",
-        "catalog_count": 0
-    }
-    for ws in list(active_websockets):
-        try:
-            await ws.send_text(json.dumps(payload))
-        except Exception:
-            pass
-
-    return {
-        "status": "SUCCESS",
-        "message": "All hotspots successfully removed",
-        "total_hotspots_catalog": 0
-    }
+app.include_router(hotspots_router)
 
 app.include_router(dataset_router)
 
 app.include_router(geocode_router)
-
-@app.get("/api/hotspots/{hotspot_id}")
-async def get_hotspot_detail(hotspot_id: str):
-    """
-    Returns comprehensive ML telemetry for a specific hotspot.
-    """
-    for p in spatial_index.hotspots:
-        if p["id"] == hotspot_id:
-            return p
-    raise HTTPException(status_code=404, detail="Hotspot not found")
 
 # Serve frontend static assets
 if os.path.exists(FRONTEND_DIR):

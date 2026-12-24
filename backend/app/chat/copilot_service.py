@@ -6,7 +6,6 @@ Live Telemetry Grounding, XGBoost Spatial Predictions, and LangSmith Observabili
 
 import os
 import re
-import json
 import time
 import uuid
 import logging
@@ -17,8 +16,8 @@ from .web_search_service import web_search_service
 from ..rag.rag_service import rag_service
 from ..db.postgres import db_manager
 from ...spatial_index import spatial_index
-from ..ml import fire_spread_predictor, fire_ml_model
-from ..telemetry import langsmith_tracer, metrics_manager
+from ..ml import fire_spread_predictor
+from ..telemetry import langsmith_tracer
 
 logger = logging.getLogger("earthpulse.chat.copilot")
 

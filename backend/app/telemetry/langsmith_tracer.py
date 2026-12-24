@@ -7,7 +7,7 @@ token usage, and latency for disaster copilot orders with live LangSmith Cloud s
 import os
 import uuid
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime, timezone
 
 logger = logging.getLogger("EarthPulse.LangSmith")

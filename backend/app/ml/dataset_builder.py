@@ -4,9 +4,8 @@ Performs feature engineering, spatial block holdout splitting (zero leakage),
 and normalization for XGBoost (CPU) and PyTorch (Apple Metal MPS).
 """
 
-from typing import List, Dict, Any, Tuple, Optional
+from typing import List, Dict, Any, Tuple
 import numpy as np
-from sklearn.preprocessing import StandardScaler
 
 FEATURE_NAMES = [
     "brightness",

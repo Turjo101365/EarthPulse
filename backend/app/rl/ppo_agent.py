@@ -5,8 +5,7 @@ Selects air tankers, bulldozer firelines, and evacuation corridors to maximize
 fire containment, protect residential structures, and minimize flight fuel cost.
 """
 
-from typing import List, Dict, Any, Tuple
-import math
+from typing import Dict, Any
 import numpy as np
 from .suppression_env import WildfireSuppressionEnv
 

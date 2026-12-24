@@ -10,7 +10,7 @@ import time
 import math
 import hashlib
 import logging
-from typing import List, Optional
+from typing import Any, List, Optional
 import numpy as np
 
 logger = logging.getLogger("earthpulse.rag.embeddings")

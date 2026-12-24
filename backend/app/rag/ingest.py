@@ -5,13 +5,12 @@ Extracts metadata, performs semantic and token-aware chunking (~500-1000 tokens)
 generates 1536-dim embeddings, and persists records in PostgreSQL + pgvector.
 """
 
-import os
 import re
 import csv
 import json
 import logging
 from pathlib import Path
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Tuple
 
 from ..db.postgres import db_manager
 from .embedding_service import embedding_service

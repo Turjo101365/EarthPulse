@@ -4,7 +4,6 @@ Combines Google News Live Article Search, Wikipedia Knowledge API,
 and Web Scraper Fallbacks for zero-cost, keyless real-time external intelligence.
 """
 
-import os
 import re
 import html
 import json
@@ -12,7 +11,7 @@ import logging
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 
 logger = logging.getLogger(__name__)
 

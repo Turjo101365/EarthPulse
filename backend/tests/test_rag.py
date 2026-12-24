@@ -1,4 +1,4 @@
-from backend.app.rag.hybrid import HybridRetriever, chunk_markdown, expand_query, hybrid_retriever
+from backend.app.rag.hybrid import chunk_markdown, expand_query, hybrid_retriever
 from backend.app.rag.evaluation import evaluate
 
 

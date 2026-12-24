@@ -5,7 +5,7 @@ RL agent episode rewards, forest protected, and FIRMS ingestion lag.
 """
 
 from typing import Dict, Any
-from prometheus_client import Counter, Gauge, Histogram, generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import Counter, Gauge, generate_latest
 
 class MetricsManager:
     def __init__(self):

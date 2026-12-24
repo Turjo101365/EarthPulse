@@ -16,10 +16,9 @@ from __future__ import annotations
 
 import os
 
-import json
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict
 
 import numpy as np
 

@@ -4,6 +4,8 @@
  * and 3D Action Execution (Camera Fly-to, Ridge Crisis Scenario, Filters).
  */
 
+import { escapeHtml, sourceItemHtml } from './html.js';
+
 export class ChatController {
     constructor({ viewer, cameraController, fireGuardController, firmsController }) {
         this.viewer = viewer;
@@ -241,7 +243,7 @@ export class ChatController {
                 data.suggestions.forEach(item => {
                     const chip = document.createElement('button');
                     chip.className = 'chat-prompt-chip';
-                    chip.innerHTML = `<span class="chip-icon">${item.icon}</span> <span>${item.label}</span>`;
+                    chip.innerHTML = `<span class="chip-icon">${escapeHtml(item.icon)}</span> <span>${escapeHtml(item.label)}</span>`;
                     chip.addEventListener('click', () => {
                         if (this.inputField) {
                             this.inputField.value = item.prompt;
@@ -452,16 +454,7 @@ export class ChatController {
             listEl.className = 'sources-list';
             sources.slice(0, 5).forEach(s => {
                 const li = document.createElement('li');
-                const isWeb = Boolean(s.url || s.source_type === 'web');
-                const icon = isWeb ? '🌐' : '•';
-                
-                if (isWeb && s.url) {
-                    const dateBadge = s.date ? ` · <span class="source-date">${s.date}</span>` : '';
-                    li.innerHTML = `${icon} <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="chat-web-source-link" title="Open external article in new tab"><strong>${s.title}</strong> ↗</a> <span class="source-sub">(${s.source}${dateBadge})</span>`;
-                } else {
-                    const relPct = s.relevance ? Math.round(s.relevance * 100) : 85;
-                    li.innerHTML = `• <strong>${s.title}</strong> <span class="source-sub">(${s.source} · ${relPct}% relevance)</span>`;
-                }
+                li.innerHTML = sourceItemHtml(s);
                 listEl.appendChild(li);
             });
             sourcesBlock.appendChild(listEl);
@@ -472,7 +465,7 @@ export class ChatController {
         if (action) {
             const actionBtn = document.createElement('button');
             actionBtn.className = 'msg-action-badge';
-            actionBtn.innerHTML = `<span>⚡ Action:</span> <strong>${action.label || action.type}</strong>`;
+            actionBtn.innerHTML = `<span>⚡ Action:</span> <strong>${escapeHtml(action.label || action.type)}</strong>`;
             actionBtn.title = 'Click to execute on 3D Globe';
             actionBtn.addEventListener('click', () => this.executeAction(action));
             bodyEl.appendChild(actionBtn);
@@ -484,9 +477,9 @@ export class ChatController {
             metaEl.className = 'msg-meta-footer';
 
             const latency = metadata.latencyMs ? `${metadata.latencyMs}ms` : '';
-            const groundedPct = metadata.factsGroundedPct ? ` · <span class="grounded-tag">${metadata.factsGroundedPct}</span>` : '';
-            const modelTag = metadata.modelUsed ? ` · <span>${metadata.modelUsed}</span>` : '';
-            const traceLink = traceId ? ` · <span class="trace-pill" title="Trace: ${traceId}">LangSmith</span>` : '';
+            const groundedPct = metadata.factsGroundedPct ? ` · <span class="grounded-tag">${escapeHtml(metadata.factsGroundedPct)}</span>` : '';
+            const modelTag = metadata.modelUsed ? ` · <span>${escapeHtml(metadata.modelUsed)}</span>` : '';
+            const traceLink = traceId ? ` · <span class="trace-pill" title="Trace: ${escapeHtml(traceId)}">LangSmith</span>` : '';
 
             metaEl.innerHTML = `<span>${latency}${groundedPct}${modelTag}${traceLink}</span>`;
             bodyEl.appendChild(metaEl);
@@ -522,10 +515,7 @@ export class ChatController {
 
     renderMarkdown(text) {
         if (!text) return '';
-        let escaped = text
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+        let escaped = escapeHtml(text);
 
         // Code blocks: ```code```
         escaped = escaped.replace(/```([\s\S]*?)```/g, '<pre class="chat-code-block"><code>$1</code></pre>');
@@ -543,7 +533,7 @@ export class ChatController {
 
         // Links: [text](/api/...) or [text](https://...)
         escaped = escaped.replace(/\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)/g,
-            (m, label, url) => `<a href="${url.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="chat-web-source-link">${label}</a>`);
+            (m, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="chat-web-source-link">${label}</a>`);
 
         // Bullet lists
         escaped = escaped.replace(/^\s*-\s+(.+)$/gm, '<li>$1</li>');

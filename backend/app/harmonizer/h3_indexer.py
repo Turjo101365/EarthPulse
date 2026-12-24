@@ -4,7 +4,7 @@ Normalizes variable satellite footprints (MODIS 1000m, VIIRS 375m)
 onto equal-area discrete global hexagonal cells.
 """
 
-from typing import List, Tuple, Dict, Any, Optional
+from typing import List, Tuple, Optional
 import h3
 
 class H3Indexer:

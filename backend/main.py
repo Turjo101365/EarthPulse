@@ -30,7 +30,6 @@ from .app.harmonizer import HarmonizationPipeline, get_real_satellite_detections
 from .app.ml import fire_spread_predictor, fire_ml_model
 from .app.rl import rl_dispatcher
 from .app.telemetry import metrics_manager, langsmith_tracer
-from .app.rag import rag_retriever
 from .app.chat import copilot_service
 from .db import db_manager
 from .app.api import intelligence_router, start_background_workers
@@ -612,7 +611,6 @@ async def get_chat_status():
     """
     Reports AI Copilot status, active providers, RAG corpus size, and LangSmith observability.
     """
-    from .app.rag.rag_service import rag_service
     from .app.db.postgres import db_manager as pg_db
     return {
         "status": "ONLINE",

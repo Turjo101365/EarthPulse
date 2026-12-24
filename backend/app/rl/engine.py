@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 
 from .policies import BASELINES, CHECKPOINT_DIR, HAS_TORCH, load_learned_policies, train_dqn, train_ppo
-from .response_env import FireResponseEnv, Scenario, random_scenario, scenario_from_events
+from .response_env import FireResponseEnv, Scenario, scenario_from_events
 
 BENCHMARK_PATH = CHECKPOINT_DIR / "benchmark.json"
 

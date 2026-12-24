@@ -11,7 +11,6 @@ from datetime import datetime, timezone
 import math
 import numpy as np
 from sklearn.cluster import DBSCAN
-from sklearn.neighbors import KDTree
 
 from .h3_indexer import h3_indexer
 

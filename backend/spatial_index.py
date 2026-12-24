@@ -5,7 +5,7 @@ Filters hotspots within visible camera bounding box (North, South, East, West)
 and aggregates data based on camera altitude (Space -> Continental -> Country -> City -> Close).
 """
 
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any
 import math
 from collections import defaultdict
 from .data_generator import ALL_HOTSPOTS

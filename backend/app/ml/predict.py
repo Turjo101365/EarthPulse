@@ -4,7 +4,7 @@ Generates 24h and 48h fire propagation probability isolines and H3 forecast grid
 for 3D Cesium terrain draping.
 """
 
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any
 import math
 from .model import fire_ml_model
 from ..harmonizer.h3_indexer import h3_indexer

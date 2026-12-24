@@ -8,7 +8,6 @@ import os
 import json
 import logging
 from typing import List, Dict, Any, Optional
-from datetime import datetime, timezone
 
 logger = logging.getLogger("earthpulse.db")
 

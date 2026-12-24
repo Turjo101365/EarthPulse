@@ -7,11 +7,9 @@ Cached locally in backend/cache/firms/ for offline resilience and sub-second loa
 Zero synthetic random generation.
 """
 
-import os
 import csv
 import urllib.request
 from typing import List, Dict, Any, Tuple
-from datetime import datetime, timezone
 from pathlib import Path
 
 CACHE_DIR = Path(__file__).resolve().parent.parent.parent / "cache" / "firms"

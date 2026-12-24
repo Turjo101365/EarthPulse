@@ -15,7 +15,7 @@ from __future__ import annotations
 import time
 import uuid
 from collections import deque
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from .nodes import next_agent, prediction_agent, report_agent, research_agent, rl_agent, satellite_agent, supervisor
 from .state import AgentState

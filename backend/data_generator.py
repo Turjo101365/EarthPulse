@@ -4,7 +4,6 @@ Zero synthetic or automated data generation.
 Maintains the active in-memory hotspot catalog populated exclusively from the user's dataset.
 """
 
-import os
 import csv
 import json
 from pathlib import Path

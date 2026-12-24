@@ -8,7 +8,6 @@ Fetches live global active fire CSVs directly from NASA FIRMS Open NRT archive,
 caches them locally, and normalizes them into unified spatial records.
 """
 
-import os
 import csv
 import time
 import urllib.request

@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/PyTorch-GRU-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch GRU">
   <img src="https://img.shields.io/badge/scikit--learn-RF%20%C2%B7%20IF-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
   <img src="https://img.shields.io/badge/LangGraph-agents-1C3C3C?logo=langchain&logoColor=white" alt="LangGraph agents">
-  <img src="https://img.shields.io/badge/tests-24%20passing-2ea44f" alt="24 tests passing">
+  <img src="https://img.shields.io/badge/tests-36%20passing-2ea44f" alt="36 tests passing">
   <img src="https://img.shields.io/badge/app-live%20on%20Render-46E3B7?logo=render&logoColor=black" alt="Live on Render">
 </p>
 
@@ -191,7 +191,8 @@ Measured on the live NASA FIRMS NRT feeds, 25 November – 2 December 2026; numb
 | GRU 24 h forecast | MAE 24.8 / RMSE 69.9 vs persistence 25.8 / 71.9 and ridge 31.4 / 97.6 |
 | Isolation Forest | Recall@K 1.0 on injected extreme cell-days |
 | Low-memory mode | Peak RSS about 465 MB on a 512 MB host, including a refresh and agent chats |
-| Backend tests (12 Dec 2026, `pytest backend/tests`) | 24 passed, offline on synthetic fixtures |
+| Backend tests (24 Dec 2026, `python -m pytest backend/tests`) | 32 passed, offline on synthetic fixtures |
+| Frontend tests (24 Dec 2026, `node --test tests/frontend/*.test.mjs`) | 4 passed: escaping of web sources and answers |
 
 ## Quick start
 
@@ -207,6 +208,7 @@ Open <http://localhost:8050/> for the overview and `#intelligence` for Fire Inte
 curl -X POST "http://localhost:8050/api/ml/advanced/train?models=rf,gru&window=7d"   # retrain on the latest 7 days
 curl -X POST "http://localhost:8050/api/rl/v2/train?algo=ppo"                        # train the PPO agent
 python -m pytest backend/tests -q                                                     # offline tests
+node --test tests/frontend/*.test.mjs                                                  # frontend helpers (Node 22+)
 ```
 
 Full stack with PostgreSQL, pgAdmin, Adminer, Prometheus and Grafana: `docker compose up -d --build`.

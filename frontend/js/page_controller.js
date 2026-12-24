@@ -707,62 +707,56 @@
             }
         }
 
+        /** Runs a data job behind a button: shows that it is busy, then the result or why it failed. */
+        async runJob(btn, { url, busyLabel, busyText, doneText }) {
+            const feedback = document.getElementById('sp-firms-feedback');
+            const say = (text) => { if (feedback) feedback.textContent = text; };
+            const orig = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = busyLabel;
+            say(busyText);
+
+            try {
+                const res = await fetch(url, { method: 'POST' });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(typeof d.detail === 'string' ? d.detail : `The server answered with error ${res.status}`);
+                say(doneText(d));
+                return true;
+            } catch (e) {
+                say(`❌ ${e.message}`);
+                return false;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = orig;
+            }
+        }
+
         async retrainModel(engine, btn) {
-            const feedback = document.getElementById('sp-firms-feedback');
-            const orig = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '⏳ Training...';
-            if (feedback) feedback.textContent = `Training ${engine} on real NASA observations...`;
-
-            try {
-                const res = await fetch(`/api/ml/train-firms?target_engine=${engine}&max_samples_per_sensor=3000`, { method: 'POST' });
-                const d = await res.json();
-                if (feedback) feedback.textContent = `✅ Completed in ${d.duration_sec}s! PR-AUC: ${d.report.metrics.pr_auc}`;
-                this.fetchMLMetrics();
-            } catch (e) {
-                if (feedback) feedback.textContent = `❌ ${e.message}`;
-            } finally {
-                btn.disabled = false;
-                btn.textContent = orig;
-            }
+            const done = await this.runJob(btn, {
+                url: `/api/ml/train-firms?target_engine=${engine}&max_samples_per_sensor=3000`,
+                busyLabel: '⏳ Training...',
+                busyText: `Training ${engine} on real NASA observations...`,
+                doneText: (d) => `✅ Completed in ${d.duration_sec}s! PR-AUC: ${d.report.metrics.pr_auc}`
+            });
+            if (done) this.fetchMLMetrics();
         }
 
-        async syncFirms(btn) {
-            const feedback = document.getElementById('sp-firms-feedback');
-            const orig = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '⏳ Ingesting...';
-            if (feedback) feedback.textContent = 'Downloading live NASA FIRMS telemetry (MODIS & VIIRS)...';
-
-            try {
-                const res = await fetch('/api/firms/sync-live?max_samples_per_sensor=2000', { method: 'POST' });
-                const d = await res.json();
-                if (feedback) feedback.textContent = `✅ Synced ${d.synced_hotspots.toLocaleString()} real active fire hotspots!`;
-            } catch (e) {
-                if (feedback) feedback.textContent = `❌ ${e.message}`;
-            } finally {
-                btn.disabled = false;
-                btn.textContent = orig;
-            }
+        syncFirms(btn) {
+            return this.runJob(btn, {
+                url: '/api/firms/sync-live?max_samples_per_sensor=2000',
+                busyLabel: '⏳ Ingesting...',
+                busyText: 'Downloading live NASA FIRMS telemetry (MODIS & VIIRS)...',
+                doneText: (d) => `✅ Synced ${d.synced_hotspots.toLocaleString()} real active fire hotspots!`
+            });
         }
 
-        async clearHotspots(btn) {
-            const feedback = document.getElementById('sp-firms-feedback');
-            const orig = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '⏳ Clearing...';
-            if (feedback) feedback.textContent = 'Clearing all active hotspots...';
-
-            try {
-                const res = await fetch('/api/hotspots/clear', { method: 'POST' });
-                const d = await res.json();
-                if (feedback) feedback.textContent = '🗑️ All data points successfully removed!';
-            } catch (e) {
-                if (feedback) feedback.textContent = `❌ ${e.message}`;
-            } finally {
-                btn.disabled = false;
-                btn.textContent = orig;
-            }
+        clearHotspots(btn) {
+            return this.runJob(btn, {
+                url: '/api/hotspots/clear',
+                busyLabel: '⏳ Clearing...',
+                busyText: 'Clearing all active hotspots...',
+                doneText: () => '🗑️ All data points successfully removed!'
+            });
         }
     }
 

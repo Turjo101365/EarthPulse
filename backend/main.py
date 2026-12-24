@@ -7,7 +7,6 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 
 # Load environment configuration from .env
 try:
@@ -33,6 +32,7 @@ from .app.api.routes_dataset import router as dataset_router
 from .app.api.routes_geocode import router as geocode_router
 from .app.api.routes_hotspots import router as hotspots_router
 from .app.api.routes_status import router as status_router
+from .app.api.routes_pages import router as pages_router
 
 app = FastAPI(
     title="FireGuard AI: NASA Multi-Sensor Wildfire Mission Control",
@@ -105,47 +105,7 @@ app.include_router(geocode_router)
 if os.path.exists(FRONTEND_DIR):
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
-@app.api_route("/", methods=["GET", "HEAD"])
-async def serve_index():
-    index_path = os.path.join(FRONTEND_DIR, "index.html")
-    if os.path.exists(index_path):
-        return FileResponse(index_path)
-    return {"message": "Frontend not found, please check frontend/index.html"}
-
-@app.api_route("/impact", methods=["GET", "HEAD"])
-@app.api_route("/analytics", methods=["GET", "HEAD"])
-async def serve_impact_page():
-    page_path = os.path.join(FRONTEND_DIR, "impact.html")
-    if os.path.exists(page_path):
-        return FileResponse(page_path)
-    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
-
-@app.api_route("/architecture", methods=["GET", "HEAD"])
-async def serve_architecture_page():
-    page_path = os.path.join(FRONTEND_DIR, "architecture.html")
-    if os.path.exists(page_path):
-        return FileResponse(page_path)
-    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
-
-@app.api_route("/rl", methods=["GET", "HEAD"])
-async def serve_rl_page():
-    page_path = os.path.join(FRONTEND_DIR, "rl.html")
-    if os.path.exists(page_path):
-        return FileResponse(page_path)
-    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
-
-@app.api_route("/grafana", methods=["GET", "HEAD"])
-async def serve_grafana_page():
-    # The Grafana Ops page was retired; send old links to the Response AI page.
-    from fastapi.responses import RedirectResponse
-    return RedirectResponse("/#rl")
-
-@app.api_route("/langsmith", methods=["GET", "HEAD"])
-async def serve_langsmith_page():
-    page_path = os.path.join(FRONTEND_DIR, "langsmith.html")
-    if os.path.exists(page_path):
-        return FileResponse(page_path)
-    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
+app.include_router(pages_router)
 
 if __name__ == "__main__":
     import uvicorn

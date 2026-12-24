@@ -2,6 +2,7 @@
 FastAPI Server for FireGuard AI: Harmonization, XGBoost, RL & Cesium 3D Earth
 """
 
+import logging
 import os
 import json
 import time
@@ -24,7 +25,7 @@ except Exception as e:
 
 from pydantic import BaseModel
 from .spatial_index import spatial_index
-from .data_generator import get_all_hotspots, load_user_dataset, get_dataset_info, clear_all_hotspots
+from .data_generator import dataset_path, get_all_hotspots, load_user_dataset, get_dataset_info, clear_all_hotspots
 from .app.harmonizer import HarmonizationPipeline, get_real_satellite_detections
 from .app.ml import fire_spread_predictor, fire_ml_model
 from .app.rl import rl_dispatcher
@@ -33,6 +34,8 @@ from .app.rag import rag_retriever
 from .app.chat import copilot_service
 from .db import db_manager
 from .app.api import intelligence_router, start_background_workers
+
+logger = logging.getLogger("earthpulse")
 
 app = FastAPI(
     title="FireGuard AI: NASA Multi-Sensor Wildfire Mission Control",
@@ -733,7 +736,6 @@ async def clear_all_hotspots_endpoint():
     """
     Clears all active fire hotspots from the in-memory spatial index and active store.
     """
-    from .data_generator import clear_all_hotspots
     clear_all_hotspots()
     spatial_index.load_hotspots([])
     metrics_manager.update_frp(0.0)
@@ -774,11 +776,12 @@ async def load_user_dataset_endpoint(payload: Optional[LoadDatasetPayload] = Non
     t0 = time.time()
     file_path = payload.file_path if payload else None
     try:
-        records = load_user_dataset(file_path=file_path)
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        records = load_user_dataset(file_path=str(dataset_path(file_path)) if file_path else None)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Dataset file not found in backend/data/.") from None
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to parse dataset: {e}")
+        logger.warning("Dataset %s could not be loaded: %s", file_path, e)
+        raise HTTPException(status_code=400, detail="The dataset file could not be read. Use CSV, JSON or GeoJSON.") from None
 
     spatial_index.load_hotspots(records)
     total_frp = sum(p.get("harmonized_frp", 0.0) for p in records)

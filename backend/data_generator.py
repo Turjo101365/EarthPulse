@@ -155,6 +155,18 @@ def _transform_record(raw: Dict[str, Any], index: int) -> Optional[Dict[str, Any
     }
 
 
+def dataset_path(name: str) -> Path:
+    """
+    Resolves a dataset name sent by a client. Only CSV, JSON and GeoJSON files inside backend/data/
+    are allowed; anything else, including paths that leave the folder, counts as not found.
+    """
+    root = DATA_DIR.resolve()
+    path = (root / name).resolve()
+    if not path.is_relative_to(root) or path.suffix.lower() not in {".csv", ".json", ".geojson"} or not path.is_file():
+        raise FileNotFoundError(name)
+    return path
+
+
 def load_user_dataset(file_path: Optional[str] = None) -> List[Dict[str, Any]]:
     """
     Loads the user's custom wildfire dataset from the specified path or automatically

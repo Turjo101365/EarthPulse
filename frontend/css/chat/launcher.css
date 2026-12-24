@@ -1,0 +1,113 @@
+/* ========================================================================= */
+/* PulseAI Wildfire Copilot & RAG Telemetry Assistant Styles                 */
+/* ========================================================================= */
+
+@keyframes copilot-pulse {
+    0% { transform: scale(0.95); opacity: 0.8; box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6); }
+    70% { transform: scale(1.05); opacity: 0.1; box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+    100% { transform: scale(0.95); opacity: 0; box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+@keyframes voice-listen-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Top Navigation Copilot Button */
+.copilot-nav-btn {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+}
+
+.copilot-nav-btn:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.22);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    color: #ffffff;
+}
+
+/* Floating Launcher Button */
+.ai-copilot-launcher {
+    position: fixed;
+    bottom: 74px;
+    right: 24px;
+    z-index: 998;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px;
+    background: rgba(11, 17, 30, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 9999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.25);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ai-copilot-launcher:hover {
+    transform: translateY(-2px) scale(1.03);
+    border-color: #38bdf8;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 189, 248, 0.45);
+}
+
+.ai-copilot-launcher.active {
+    border-color: #10b981;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+.launcher-pulse-ring {
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 1.5px solid #38bdf8;
+    pointer-events: none;
+    animation: copilot-pulse 2.2s infinite;
+}
+
+.launcher-icon {
+    width: 22px;
+    height: 22px;
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.launcher-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.launcher-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.1;
+}
+
+.launcher-text .lt-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: 0.02em;
+}
+
+.launcher-text .lt-sub {
+    font-size: 0.62rem;
+    color: #38bdf8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.launcher-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    margin-left: 2px;
+}

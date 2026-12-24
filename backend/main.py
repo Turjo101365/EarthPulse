@@ -34,6 +34,7 @@ from .app.chat import copilot_service
 from .db import db_manager
 from .app.api import intelligence_router, start_background_workers
 from .app.core.paths import FRONTEND_DIR
+from .app.core.live import active_websockets
 
 logger = logging.getLogger("earthpulse")
 
@@ -54,9 +55,6 @@ app.add_middleware(
 
 # Harmonization v3, ML/RL engines, LangGraph agents, alerts and reports
 app.include_router(intelligence_router)
-
-# Active WebSocket client connections
-active_websockets: List[WebSocket] = []
 
 @app.on_event("startup")
 async def startup_db_connection():

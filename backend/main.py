@@ -17,7 +17,6 @@ try:
 except Exception as e:
     print(f"Notice: .env loading skipped ({e})")
 
-from .spatial_index import spatial_index
 from .data_generator import get_all_hotspots
 from .db import db_manager
 from .app.api import intelligence_router, start_background_workers
@@ -33,6 +32,7 @@ from .app.api.routes_chat import router as chat_router
 from .app.api.routes_dataset import router as dataset_router
 from .app.api.routes_geocode import router as geocode_router
 from .app.api.routes_hotspots import router as hotspots_router
+from .app.api.routes_status import router as status_router
 
 app = FastAPI(
     title="FireGuard AI: NASA Multi-Sensor Wildfire Mission Control",
@@ -93,33 +93,7 @@ app.include_router(scenario_router)
 
 app.include_router(chat_router)
 
-# =========================================================================
-# 8. Core Hotspot & Geospatial Endpoints (Preserving 100% Backward Compatibility)
-# =========================================================================
-@app.get("/api/config")
-async def get_client_config():
-    """
-    Returns client-side configuration loaded securely from backend .env.
-    """
-    return {
-        "google_earth_api_key": os.getenv("GOOGLE_EARTH_API_KEY", ""),
-        "version": "2.0.0",
-        "grafana_url": os.getenv("GRAFANA_URL", "http://localhost:3000/d/fireguard-ops"),
-    }
-
-@app.get("/api/health")
-async def health_check():
-    return {
-        "status": "healthy",
-        "total_hotspots_catalog": len(spatial_index.hotspots),
-        "version": "2.0.0",
-        "subsystems": {
-            "harmonizer": "active",
-            "xgboost_ml": "trained",
-            "rl_ppo": "ready",
-            "prometheus_metrics": "exporting"
-        }
-    }
+app.include_router(status_router)
 
 app.include_router(hotspots_router)
 

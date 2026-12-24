@@ -56,6 +56,12 @@
 
             // Hash routing support (e.g. #impact, #architecture)
             window.addEventListener('hashchange', () => this.handleHashChange());
+            this.openLandingPage();
+
+            console.log('⚡ EarthPulse 3D: Page Controller (SPA Subsystem Router) initialized');
+        }
+
+        openLandingPage() {
             // Landing route: no hash -> Overview; #globe -> 3D globe
             const target = window.location.hash.replace('#', '');
             if (this.pages[target]) {
@@ -65,8 +71,6 @@
             } else if (!target && this.pages.overview) {
                 this.showPage('overview');
             }
-
-            console.log('⚡ EarthPulse 3D: Page Controller (SPA Subsystem Router) initialized');
         }
 
         bindNavigation() {
@@ -767,6 +771,7 @@
     window.pageController = pageController;
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => pageController.init());
+        // The scripts after this one are loaded now, so the page can fetch its data. The buttons are already bound.
+        document.addEventListener('DOMContentLoaded', () => pageController.openLandingPage());
     }
 })();

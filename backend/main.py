@@ -37,6 +37,7 @@ from .app.core.live import active_websockets
 from .app.api.routes_database import router as database_router
 from .app.api.routes_harmonizer import router as harmonizer_router
 from .app.api.routes_forecast import router as forecast_router
+from .app.api.routes_live_sync import router as live_sync_router
 
 logger = logging.getLogger("earthpulse")
 
@@ -102,34 +103,7 @@ app.include_router(harmonizer_router)
 
 app.include_router(forecast_router)
 
-@app.post("/api/firms/sync-live")
-async def sync_live_firms_feed(
-    max_samples_per_sensor: int = Query(5000, ge=100, le=50000, description="Sample limit per satellite instrument")
-):
-    """
-    Fetches real-time NASA FIRMS observations (MODIS Terra/Aqua, VIIRS Suomi-NPP & NOAA-20)
-    and loads them into the active spatial index for live 3D Earth visualization.
-    """
-    t0 = time.time()
-    from .app.harmonizer.firms_loader import load_all_firms_data
-    from .ml_harmonization import harmonizer
-
-    raw_records, stats = load_all_firms_data(
-        download_if_missing=True,
-        max_samples_per_sensor=max_samples_per_sensor
-    )
-
-    # Harmonize records
-    harmonized_list = [harmonizer.harmonize_detection(r) for r in raw_records]
-    spatial_index.load_hotspots(harmonized_list)
-
-    duration_ms = round((time.time() - t0) * 1000, 1)
-    return {
-        "status": "SUCCESS",
-        "synced_hotspots": len(harmonized_list),
-        "sensor_breakdown": stats,
-        "duration_ms": duration_ms
-    }
+app.include_router(live_sync_router)
 
 # =========================================================================
 # 4. Prescriptive Reinforcement Learning Endpoints (PPO)

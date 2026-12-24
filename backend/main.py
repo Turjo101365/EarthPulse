@@ -33,6 +33,7 @@ from .app.telemetry import metrics_manager, langsmith_tracer
 from .app.chat import copilot_service
 from .db import db_manager
 from .app.api import intelligence_router, start_background_workers
+from .app.core.paths import FRONTEND_DIR
 
 logger = logging.getLogger("earthpulse")
 
@@ -50,8 +51,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 
 # Harmonization v3, ML/RL engines, LangGraph agents, alerts and reports
 app.include_router(intelligence_router)

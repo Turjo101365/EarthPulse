@@ -9,15 +9,17 @@ def detect_language_mode(text: str) -> str:
         return "bn"
     
     banglish_markers = {
-        "koro", "koroo", "bolo", "ki", "kemon", "ache", "aagun", "agun",
+        "koro", "koroo", "bolo", "ki", "kemon", "aagun", "agun",
         "shobcheye", "sobcheye", "dekhao", "jao", "bistarito", "bujhiye", "kothay",
-        "eta", "keno", "dorkar", "holo", "hoy", "korbe", "parbe", "bhalo", "ebong",
+        "keno", "dorkar", "holo", "hoy", "korbe", "parbe", "bhalo", "ebong",
         "ami", "tumi", "apni", "bolsi", "bolchi", "bolte", "paro", "parben",
-        "thikmoto", "ekbarei", "ekdom", "na", "kibhabe", "kivabe", "kichu",
+        "thikmoto", "ekbarei", "ekdom", "kibhabe", "kivabe", "kichu",
         "diche", "dibo", "hobe", "korcho", "accha", "achha", "bhai", "kotha"
     }
+    # These are also English words ("ETA", "ache", "N/A"), so one of them alone says nothing.
+    ambiguous_markers = {"eta", "na", "ache"}
     tokens = set(re.findall(r'\b[a-zA-Z]+\b', text.lower()))
-    if len(tokens.intersection(banglish_markers)) >= 1:
+    if tokens & banglish_markers or len(tokens & ambiguous_markers) >= 2:
         return "banglish"
 
     return "en"

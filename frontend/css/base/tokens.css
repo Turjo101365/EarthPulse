@@ -1,0 +1,113 @@
+:root {
+    /* Base Surfaces & Canvases */
+    --bg-base: #07090e;
+    --bg-surface: rgba(13, 18, 30, 0.88);
+    --bg-surface-elevated: rgba(20, 27, 45, 0.94);
+    --bg-card: rgba(255, 255, 255, 0.035);
+    --bg-card-hover: rgba(255, 255, 255, 0.065);
+    
+    /* Clean Hairline Borders (No Neon Halos) */
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-medium: rgba(255, 255, 255, 0.14);
+    --border-active: rgba(56, 189, 248, 0.6);
+    --border-focus: #38bdf8;
+    
+    /* Typography Colors */
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --text-faint: #475569;
+    
+    /* Authentic Thermal & Telemetry Accents */
+    --accent-telemetry: #38bdf8;      /* Sky Blue for satellite feeds */
+    --accent-flame: #f97316;          /* Thermal Orange for active fire */
+    --accent-critical: #ef4444;       /* High risk / critical hotspot */
+    --accent-amber: #f59e0b;          /* Moderate fire / peak FRP */
+    --accent-live: #10b981;           /* Real-time feed status */
+    
+    /* Legacy Compat Variables */
+    --cyan: var(--accent-telemetry);
+    --orange-modis: var(--accent-flame);
+    --red-viirs: var(--accent-critical);
+    --green-live: var(--accent-live);
+    
+    /* Elevation & Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-subtle);
+    --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-medium);
+    
+    /* Typography Stacks */
+    --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    
+    /* Radii */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 9999px;
+}
+
+/* =============================================================================
+   Reset & Viewport Setup
+   ============================================================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: var(--bg-base);
+    font-family: var(--font-ui);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+}
+
+body {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* 3D WebGL Canvas */
+#cesiumContainer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.cesium-widget-credits {
+    opacity: 0.35;
+    font-size: 10px;
+    z-index: 2;
+    transition: opacity 0.2s;
+}
+.cesium-widget-credits:hover {
+    opacity: 0.85;
+}
+.cesium-viewer-bottom {
+    display: none !important;
+}
+
+/* =============================================================================
+   Refined Surface System (Clean Translucent Slate)
+   ============================================================================= */
+.glass-panel {
+    background: var(--bg-surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    z-index: 10;
+}

@@ -5,6 +5,7 @@ import { MediaPipeHandController } from './hand_tracking.js';
 import { createBasemaps } from './globe/basemaps.js';
 import { enableSpaceDrag } from './globe/spaceDrag.js';
 import { enableTrackpadZoom } from './globe/trackpadZoom.js';
+import { setUpAtmosphere } from './globe/atmosphere.js';
 
 /**
  * Main Application Orchestrator for Photorealistic 3D Earth
@@ -99,21 +100,7 @@ async function initEarthPulseApp() {
 
     enableTrackpadZoom(viewer, sscController);
 
-    // Authentic Rayleigh (blue sky) & Mie scattering halo
-    globe.atmosphereRayleighCoefficient = new Cesium.Cartesian3(5.5e-6, 13.0e-6, 22.4e-6);
-    globe.atmosphereMieCoefficient = new Cesium.Cartesian3(21e-6, 21e-6, 21e-6);
-    globe.atmosphereRayleighScaleHeight = 8500.0;
-    globe.atmosphereMieScaleHeight = 1200.0;
-    globe.atmosphereMieAnomaly = 0.85;
-
-    // Atmospheric glow horizon
-    skyAtmosphere.show = true;
-    skyAtmosphere.atmosphereLightIntensity = 10.0;
-    skyAtmosphere.saturationShift = 0.12;
-    skyAtmosphere.brightnessShift = 0.05;
-
-    // Deep space background
-    viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#020409');
+    setUpAtmosphere(viewer, globe, skyAtmosphere);
 
     // Hotspots Entity Collection
     const hotspotDataSource = new Cesium.CustomDataSource('satellite_hotspots');
